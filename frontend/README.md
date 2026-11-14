@@ -2,13 +2,15 @@
 
 The frontend is a Next.js + React + TypeScript staff workspace. It is deliberately separate from `backend/` for independent Render deployment.
 
-**Documentation revision:** 0.7 — 30 October 2026. This is a synthetic-data deployment, not an approved production release. The complete target screens remain in `../design.md`; current acceptance gaps and next work are in `../PROGRESS.md` and `../DEPLOYMENT.md`.
+**Documentation revision:** 0.8 — 14 November 2026. This is a synthetic-data staff workspace, not an approved production release. The observed local expansion is approved, **not implemented**; [SPEC-platform.md](../SPEC-platform.md) is still a draft. Read [PROGRESS.md](../PROGRESS.md), [legacy-parity-audit.md](../legacy-parity-audit.md) and [capability-map.md](../capability-map.md) for the current scope/gaps. Application builds/browser tests and the earlier Render deployment were not rerun in this documentation pass.
 
 ## Local setup
 
+Run from `frontend/`, with the local database/API already running. Preserve an existing `.env.local`; the [root README](../README.md) provides PowerShell equivalents and combined `npm run dev` startup.
+
 ```bash
-cp .env.example .env.local
-npm install
+test -f .env.local || cp .env.example .env.local
+npm ci
 npm run dev
 ```
 
@@ -18,7 +20,7 @@ Open `http://localhost:3000`. Browser API calls use same-origin `/api/v1` routes
 
 - Staff sign-in and forced first-login password change.
 - Role-aware navigation for Superadmin, Admin, Accountant, and Teacher.
-- Dashboard with school/session context, applications, classrooms, staff, and student summaries.
+- Dashboard with application/class/staff/student lists. Current shell school/session labels are partly hard-coded, and summary cards use capped list lengths rather than reconciled school totals; dynamic context/search and full aggregates remain parity gaps.
 - User and role management screen with hierarchy-aware account creation/deactivation controls.
 - Academic setup screen for sessions, classrooms, capacity, and Admin class-teacher assignment.
 - Admissions list, filters, draft registration modal, application review, approval, and enrollment confirmation.
@@ -38,12 +40,12 @@ Open `http://localhost:3000`. Browser API calls use same-origin `/api/v1` routes
 
 ## Remaining work and production boundary
 
-- Production-approved financial rules, private object storage, physical printer output approval, full school UAT, backups/restore and live migration. Note: Online payment gateways are excluded by school requirement (internal staff ledger only); automated SMS and WhatsApp communication triggers are deferred to later project stages. The current PDF path is a synthetic demo worker backed by PostgreSQL bytes, not the final production object-storage worker.
+- Production-approved financial rules, private object storage, physical printer output approval, full school UAT, backups/restore and live migration. Parent portals and payment gateways remain excluded. Communications now belong to the approved local initiative but may produce only synthetic, explicitly **simulated/not-delivered** results, with no provider/payment/device/conferencing calls. The current PDF path is a synthetic demo worker backed by PostgreSQL bytes, not the final production object-storage worker.
 - Attendance, correction approval and Promote/Retain screens are available under `/attendance` and `/promotion`.
 - Withdrawal/strike-off, transfer/readmission, CSV imports, enrollment/admission reports and store operational reports are available under `/lifecycle`, `/imports` and `/reports`.
-- Certificates like TC, SLC, and Fee receipts are to be added and printed with individual student details once base physical/PDF samples are provided in the project directory. Online payment gateways and parent payment portals are permanently excluded per school requirements (internal staff ledger only). Automated SMS/WhatsApp triggers are deferred to later stages.
+- Official student certificates such as TC/SLC remain unimplemented and template-gated; fee payment receipts already exist. Full masters/profiles, front office, concessions/fines, exams, timetables, employees/employee attendance, school-finance vouchers, app content and communications remain partial or missing. Review the draft platform specification before its plan; a listed module or proposed API does not mean a working screen exists.
 
-Store issues are included automatically in oldest-due payment allocation. The quote accepts only student and amount; it does not support selecting individual balances. Stock receipts are inventory receipts and are not payment receipts.
+Quotes support automatic oldest-due allocation or explicit fee-obligation/store-issue selection, matching the current collection UI and API. Store issues participate in eligible settlement; stock receipts are inventory receipts, not payment receipts.
 
 For a synthetic demonstration: sign in as Accountant/Admin, open a shift in `/cashier`, review `/finance/policy`, find an assessed student in `/fees/collect`, create/review a selected or automatic quote, record the test payment, inspect `/statements` and `/reports`, submit/approve a correction in `/finance/requests`, open its snapshot in `/receipts`, check PDF status/download/retry, record a movement, and reconcile/close the shift. Never create a fresh collection/refund command to resolve an uncertain response. The generated management Word report is unrelated to payment receipt rendering.
 
@@ -84,12 +86,12 @@ PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome npm run test:e2e -- tests/level-4-contr
 Start the API and frontend against the same **local disposable PostgreSQL database**, install both applications' dependencies, and run from `frontend/`:
 
 ```bash
-E2E_DATABASE_URL='postgresql://pcdav:pcdav_local@localhost:5433/pcdav?schema=public' \
+E2E_DATABASE_URL='postgresql://pcdav:pcdav_local@localhost:5433/pcdav?schema=pcdav_test_level4' \
   PLAYWRIGHT_CHROMIUM_PATH=/path/to/installed/chrome \
   npm run test:e2e -- tests/level-4-live.spec.ts tests/level-4-contracts.spec.ts --workers=1
 ```
 
-The live smoke flow provisions a generated Accountant and synthetic school/student/fee/store balance, signs in through the actual browser, collects cash, deposits/handovers cash, submits and approves a correction, verifies report/journal/statement reconciliation, exercises the receipt PDF path and closes the shift. Browser tests require a local Playwright Chromium binary; install it with `npx playwright install chromium` when browser-download access is available. Because financial history is append-only, synthetic runs retain generated history and disable fixture accounts instead of deleting immutable records. The live test refuses non-local database hosts and skips unless `E2E_DATABASE_URL` is explicitly set. Physical printing remains unverified.
+The example schema must be separately provisioned, owned and fresh, with all reviewed migrations applied; both the isolated API's `DATABASE_URL` and `E2E_DATABASE_URL` must target it. Do not repoint the running demo API or use its seeded/default schema. The live smoke flow provisions a generated Accountant and synthetic school/student/fee/store balance, signs in through the actual browser, collects cash, deposits/handovers cash, submits and approves a correction, verifies report/journal/statement reconciliation, exercises the receipt PDF path and closes the shift. Browser tests require a local Playwright Chromium binary; install it with `npx playwright install chromium` when browser-download access is available. Because financial history is append-only, synthetic runs retain generated history and disable fixture accounts instead of deleting immutable records. The live test refuses non-local database hosts and skips unless `E2E_DATABASE_URL` is explicitly set; it does **not** itself prove schema ownership or emptiness. Physical printing remains unverified. Never open or submit writes to the existing website to validate these local tests.
 
 ## Render service notes
 

@@ -1,19 +1,42 @@
 # PCDAV ERP implementation progress
 
-**Last updated:** 29 October 2026
-**Documentation revision:** 0.6 — updated project priorities, technical audit findings, and verified core workflows
-**Application revisions:** academic lifecycle at `2a95b1b`; current core-school workflow changes are pending commit/push in this session
+**Last updated:** 14 November 2026
+**Documentation revision:** 0.8 — complete legacy audit, approved capability scope and first module-specification review
+**Repository baseline:** `8b94530`; this parity continuation changes documentation only, not application features
 **Current branch:** `main`
-**Current milestone:** Core school workflow slice implemented: lifecycle, imports, reports and manual fee-counter collection; Render synthetic-data deployment is active
+**Current milestone:** Full legacy scope/boundaries approved; platform module specification is the next review gate. Existing core workflows remain synthetic-data-only; the previously recorded Render deployment was not modified or reverified in this audit.
 
 ## How to resume this project
 
 1. Read this file first.
 2. Read `README.md` for the current local commands.
 3. Read `prd.md`, `design.md`, and `trd.md` for the approved product and technical contract.
+   For the full-parity request, also read `legacy-parity-audit.md` and the approved `capability-map.md`. Review each module specification before implementing its missing slices; retained exclusions and school-policy gates still apply.
 4. Run `git log --oneline --decorate -10` and `git status` before changing code.
 5. Start the backend before the frontend for a live local flow; the frontend uses same-origin `/api/v1` requests proxied to `API_INTERNAL_URL` (default `http://127.0.0.1:4000`).
 6. Use the development credentials in `backend/.env.example` only for local development.
+
+## 14 November 2026 — full legacy-parity discovery
+
+- **Request:** reproduce all features/functions from the existing ERP locally, without making changes to the existing website.
+- **Local preparation:** environment configuration, migrations and synthetic seeding succeeded earlier in this continuation. The current migration inventory is **17**, including `20261030120000_family_index_cleanup`. Local sign-in email is `superadmin@pcdav.local`; use the configured local seed password, never legacy credentials.
+- **Read-only evidence:** 117 unique sidebar page routes across 16 groups; 108 completed sanitized structures: 97 HTTP 200, 7 HTTP 404, 4 HTTP 500. Three HTTP-200 pages also displayed PHP errors. One fee-dashboard request stalled; eight other routes were withheld for safety/historical timeouts.
+- Every captured page reported the guard active. The final captured POST list contained only the authorized login request. No live record/settings edits, collection, approval, promotion, issuance or message sending was submitted. The authenticated browser and remaining isolated-profile Chrome processes were closed after discovery.
+- Added [legacy-parity-audit.md](legacy-parity-audit.md), mapping every route to local source coverage/gaps and recording field/report/security/scope differences. Added [capability-map.md](capability-map.md); the user subsequently approved its stable logical modules and acyclic dependency/build order. Cross-referenced both from the historical [feature-audit.md](feature-audit.md).
+- **No expanded ERP application features were implemented.** Front office, full demographic/parent masters, concessions/fines, certificates/ID cards, exams, timetables, employees/employee attendance, school-finance vouchers, communications and school-app content remain missing or partial.
+- **Source corrections:** Latin/Devanagari receipt-font support and bundled Noto fonts already exist in `backend/src/receipt-pdf.renderer.ts` / `backend/assets/fonts/`. The Family index mapping cleanup and periodic stale-auth cleanup also exist. Do not reimplement them based on older P0 notes; font rendering/printer acceptance and operational verification remain open.
+- **Verification boundary:** this is a source/structure and documentation audit. Application builds, integration tests and browser workflows were **not rerun** during it. Historical test totals below are not fresh evidence of complete legacy parity.
+- **Audit-document validation:** all 117 routes and 108 captures reconcile with their evidence marks, captured control/table counts and active guards; the 19-module dependency graph is acyclic and its ten build layers cover every module. Local links, 28 referenced source files and the 17-migration inventory checked successfully. The automated sensitive-value scan includes the audit/map/draft specification and added documentation lines. These checks do not verify application behavior or approve the platform specification.
+- **Preserved pre-existing work:** `backend/.env.example` was modified, and root `package.json` / `package-lock.json` were untracked before this documentation work. No commits, pushes or deployments occurred during discovery. For the subsequently requested commit/push, the user approved replacing only the example seed password with a placeholder and regenerating only the root lockfile; local `.env`, database and application code remain untouched.
+- **Repository housekeeping:** the root/backend/frontend/tools READMEs now explain the current scope, draft review gate and historical verification; root startup and isolated-test guidance are aligned with existing scripts. The user approved removing only the old ignored `frontend/playwright-report/`, `frontend/test-results/` and `frontend/tsconfig.tsbuildinfo`. Dependencies, runnable builds, uploads, private environment files and authored school-review reports are retained.
+
+### Next exact action
+
+The user approved all observed module groups, the proposed boundaries/build order, continued parent-portal/gateway exclusions and simulated local integrations. The user also confirmed Superadmin may create all three non-Superadmin staff roles; existing Admin-account management remains Superadmin-only. `prd.md` and `trd.md` record these decisions without approving production use.
+
+Added [SPEC-platform.md](SPEC-platform.md) as a **draft for review**: school/branding settings, shared masters, bounded access profiles, dynamic shell/search/display context, provider boundaries, commands, local testing and safety gates. Its school-specific usage-tag/header/language questions remain explicit. This is documentation, not an implementation plan or application feature.
+
+Review that specification before its technical plan or implementation. Subsequent modules follow the approved dependency order. Preserve the four-role security and financial rules; use fresh disposable databases/schemas for integration tests, not the seeded demo schema. Obtain isolated staging or redacted school evidence for unavailable transaction behavior. **Never test legacy write workflows on production.**
 
 ## Completed and verified
 
@@ -40,15 +63,15 @@
 - Frontend academic workspace: responsive Attendance, Correction review and Promote/Retain screens with retry-safe writes, loading/error/empty states, keyboard focus states, animations and reduced-motion support.
 - Core school operations: Admin/Superadmin withdrawal and strike-off, transfer/readmission, append-only lifecycle history, dry-run/commit CSV imports for students/transport/store data, admissions/enrollment/transport/store reports, and responsive workflow screens.
 - Fee-counter collection: Cash, UPI, Bank transfer and Cheque are selectable manual methods. Partial balances, overpayment credit, receipts, cashier totals and ledger history remain server-controlled. No payment gateway or bank API is integrated.
-- Receipt PDF jobs now run durably inside the API for the small synthetic demo, store private bytes in PostgreSQL, support lease/retry/status/download, and render the current receipt status. Unsupported Devanagari/combining text is rejected rather than corrupted; physical printer approval remains open.
+- Receipt PDF jobs run durably inside the API for the small synthetic demo, store private bytes in PostgreSQL, support lease/retry/status/download, and render the current receipt status. Latin/Devanagari support and bundled fonts are present; text outside the supported repertoire or unavailable required fonts still fails closed. Shaping/font/printer acceptance remains open.
 - Safety checks include stale quote/policy/selection rejection, concurrent settlement/approval/refund/deposit limits, receipt/journal/PDF rollback, append-only financial history, credit lineage, duplicate electronic-reference prevention, verification evidence, and frozen command/key recovery after ambiguous responses.
 - Existing Level 3/transport/store changes were preserved and combined with the academic lifecycle, lifecycle/import, manual-counter and report implementations. Certificates remain deferred pending current ERP samples.
 
-## Verified
+## Historical application verification — not rerun during the November audit
 
 - `backend` TypeScript/NestJS build passes.
 - `frontend` Next.js production build passes.
-- Prisma schema validation and local migration status pass for the 16-migration deployment path. The latest migrations add manual counter method compatibility and lifecycle/import records.
+- Earlier Prisma schema validation and migration verification covered the 16-migration deployment path. The current source inventory contains 17 migrations, including the 30 October Family index cleanup; local preparation applied the current migrations, but the historical test run below was not repeated in the November audit.
 - `npm test -- --runInBand` passes: 82 tests across nine backend suites, including lifecycle/import/report and manual counter payment coverage.
 - `/health` responds with `{ "status": "ok" }` when API and database are ready.
 - Frontend and backend production builds pass for the current staging implementation.
@@ -62,7 +85,7 @@
 ## Current implementation contract
 
 - Initial deployment is one school with one Superadmin.
-- Superadmin has full operational access and manages Admin accounts. The initial provisioning workflow creates Admin accounts only.
+- Superadmin has full operational access and, as reconfirmed on 14 November, may create Admin, Accountant and Teacher accounts. Managing existing Admin accounts remains Superadmin-only; no second Superadmin may be created.
 - Admin creates Admin, Accountant, and Teacher accounts and manages lower-level accounts.
 - Only Superadmin deactivates Admin accounts. Accounts with history are deactivated, never hard-deleted.
 - Admission number is the primary school-facing student identifier and is unique/non-reusable within the school.
@@ -73,11 +96,11 @@
 
 ### Priority 0 (P0) — Production gates and critical technical fixes
 
-1. **Devanagari and Unicode script support in Receipt PDF generator:** Embed an open-source UTF-8/Devanagari font (e.g., Google Noto Sans Devanagari) into `PDFKit`. Replace the temporary Helvetica WinAnsi character restriction (`UNSUPPORTED_TEXT`) so that student, guardian, or institution names in Hindi/Sanskrit render accurately instead of failing closed.
+1. **Receipt script/font and printer acceptance:** Latin/Devanagari support and bundled Noto Sans Devanagari fonts are already implemented. Validate shaping, layout and actual school printer output; unsupported-script handling and font availability must still fail safely. This audit did not reverify rendered PDFs.
 2. **School financial rules and policy sign-off:** Obtain formal management sign-off on the published fee circular, installment dates, concession stacking (EWS, siblings, staff), cheque bounce fees, and production receipt series (`PDAV/...` instead of demo `DEMO/FEE`).
 3. **Private S3-compatible object storage provisioning:** Configure AWS S3, Cloudflare R2, or MinIO for document storage to transition out of `APP_MODE=demo` and safely unblock live admissions documents, student records, and certificate uploads.
-4. **Rate-limit table maintenance:** Add an automated periodic cleanup query/cron for expired `LoginAttempt` records (`windowStart < NOW() - INTERVAL '15 minutes'`) to prevent unbounded PostgreSQL table accumulation.
-5. **Prisma schema index mapping cleanup:** Correct the index mapping name on model `Family` from `map: "Enrollment_id_school_unique"` to `map: "Family_id_school_unique"` in a future non-breaking migration.
+4. **Stale-auth maintenance — implemented:** `backend/src/main.ts` runs startup/30-minute cleanup of login attempts older than one hour and expired sessions; the login controller also prunes old attempts. Verify operational scheduling/failure visibility before production rather than adding duplicate pruning.
+5. **Family index mapping cleanup — implemented:** `Family_id_school_unique` is present in the schema and `20261030120000_family_index_cleanup`. Apply/verify that existing migration in each deployment; do not create a duplicate cleanup migration.
 6. **Physical printer and hardware verification:** Validate actual 80mm thermal receipt printers and standard office A4 laser printers against rendered receipt PDFs and `@media print` CSS.
 7. **School User Acceptance Testing (UAT):** Conduct hands-on testing by real school operators across their specific roles: Principal, Accountant, Admissions Officer, and Class Teachers.
 8. **Live data migration rehearsal:** Execute dry-run imports with vendor export files, reconcile student opening balances and fee arrears against signed school totals, and practice delta cutover.
@@ -98,7 +121,7 @@
 
 ## Next milestone
 
-Deploy the current core-school slice safely to Render with a separate frontend Web Service, backend Web Service and PostgreSQL database. Apply all 16 migrations, run the synthetic browser flow, then guide manual acceptance of admissions, students, lifecycle, fee plans, transport, store, imports, collection, receipts, attendance, promotion, approvals, statements and reports.
+The active request is complete local legacy parity: [capability-map.md](capability-map.md) is approved and the scope decisions are recorded in [legacy-parity-audit.md](legacy-parity-audit.md). Review `SPEC-platform.md` before planning/implementing that module. This does not authorize deployment or provider activation. The earlier core-school Render acceptance milestone remains a separate pending release gate: use the current **17-migration** inventory, synthetic browser verification, and manual school acceptance before any production use.
 
 Current demo defaults: automatic/selected oldest-due fee/store allocation, existing credit applied to eligible fees, one shift per cashier/business date, manual counter methods (Cash/UPI/Bank transfer/Cheque), configurable receipt prefix/scope default `DEMO/FEE/SCHOOL`, and PostgreSQL-backed PDF job bytes. These are not signed school financial rules. APP_MODE=demo disables document uploads unless private S3 storage is configured.
 
@@ -167,9 +190,9 @@ E2E_DATABASE_URL='postgresql://pcdav:pcdav_local@localhost:5433/pcdav?schema=pub
   npm run test:e2e -- tests/level-4-live.spec.ts tests/level-4-contracts.spec.ts --workers=1
 ```
 
-The live test requires both applications' dependencies and rejects non-local database hosts. No production credentials or seed-password changes are needed. Sixteen migrations are present. The latest combined run passed 34 tests: 33 mocked Level 4 contract tests and one live synthetic flow covering collection, cash movement, correction approval, reports/statements, PDF status and shift close. Because financial history is append-only, the live run retains generated synthetic history and disables fixture accounts instead of deleting immutable records. The expected receipt-issuance-failure regression logs one simulated database error while still passing its rollback assertions. Backend integration tests must use a fresh disposable schema because the seeded demo schema already contains the one permitted Superadmin.
+The live test requires both applications' dependencies and rejects non-local database hosts. No production credentials or seed-password changes are needed. **Seventeen migrations are currently present**; the recorded combined browser run below predates the Family cleanup migration and was not repeated during the November audit. That combined run passed 34 tests: 33 mocked Level 4 contract tests and one live synthetic flow covering collection, cash movement, correction approval, reports/statements, PDF status and shift close. Because financial history is append-only, the live run retains generated synthetic history and disables fixture accounts instead of deleting immutable records. The expected receipt-issuance-failure regression logs one simulated database error while still passing its rollback assertions. Backend integration tests must use a fresh disposable schema because the seeded demo schema already contains the one permitted Superadmin.
 
-Current verification on 29 October 2026: backend build, frontend production build across all 33 routes, frontend app/test TypeScript checks, Prisma validation and 16-migration deployment, 82 backend tests across nine suites, 33 mocked browser contracts, one live browser/API/PostgreSQL flow and report-source validation passed. Priority technical gates identified: Devanagari font embedding in PDFKit, S3 storage configuration, LoginAttempt table pruning, Family index mapping fix, and physical printer verification. Standalone lint is still unconfigured; Word visual review, physical-printer approval, school UAT, external settlement and production recovery remain open.
+Historical verification recorded on 29 October 2026: backend build, frontend production build across all 33 routes, frontend app/test TypeScript checks, Prisma validation and 16-migration deployment, 82 backend tests across nine suites, 33 mocked browser contracts, one live browser/API/PostgreSQL flow and report-source validation passed. At that time the notes listed Devanagari font embedding, S3 storage, LoginAttempt pruning, Family index mapping and physical printing as technical gates. The November source inventory confirms font support and Family cleanup already exist; this is not a new test run. Standalone lint remains unconfigured; Word visual review, physical-printer approval, school UAT, external settlement and production recovery remain open.
 
 Report refresh commands (repository root):
 

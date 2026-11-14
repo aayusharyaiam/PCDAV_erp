@@ -1,9 +1,17 @@
 # Product Requirements Document — improved school ERP
 
-**Version:** 0.6, revised 17 October 2026 (legacy audit: 4 October 2026)
+**Version:** 0.7, scope addendum 14 November 2026 (earlier requirements revision: 17 October 2026)
 
-**Status:** target product contract with a verified synthetic Level 4 demo subset; financial release, school UAT and production policies remain open
-**Evidence:** [feature-audit.md](feature-audit.md), [reference-data.md](reference-data.md)
+**Status:** complete observed legacy-module scope approved for local implementation; individual module specifications, financial release, school UAT and production policies remain open
+**Evidence:** [feature-audit.md](feature-audit.md), [reference-data.md](reference-data.md), [legacy-parity-audit.md](legacy-parity-audit.md), [capability-map.md](capability-map.md)
+
+## 14 November 2026 scope addendum
+
+The user approved all observed legacy module groups and the proposed capability boundaries/build order for the existing local application, overriding earlier deferrals of those observed modules. This includes front office, complete masters/profiles, concessions/fines, certificates/ID cards, exams, timetables, employees/employee attendance, school-finance vouchers, communications and staff-side app content. The audit covers 117 routes, not verified execution of 117 workflows; the expanded capabilities are **not yet implemented**.
+
+The ERP remains internal-staff-only, with **no public parent portal or online payment gateway**. Messaging and external integrations must use synthetic recipients and explicitly simulated/not-delivered outcomes, with no external provider, payment, device or conferencing calls. Unverified payroll/leave/biometric/learning-platform/accounting-sync proposals are not implicitly added. Existing integrity, permissions, signed-policy, official-template and production-acceptance gates remain.
+
+The user also resolved an older account-provisioning conflict: **Superadmin may create Admin, Accountant and Teacher accounts**, matching the current API/newer README. Only Superadmin may manage an existing Admin account; creating another Superadmin remains prohibited. Module specifications require separate review before implementation. [capability-map.md](capability-map.md) is the approved initiative index.
 
 ## Current delivery coverage
 
@@ -34,7 +42,7 @@ The four main account categories are fixed for the initial product:
 
 | Account | Primary jobs and authority |
 |---|---|
-| Superadmin | Full access; create, deactivate, reset, and manage Admin accounts; manage all school configuration and data. Only the Superadmin may deactivate an Admin. |
+| Superadmin | Full access; create Admin, Accountant and Teacher accounts; deactivate, reset, and manage existing staff accounts and all school configuration/data. Only Superadmin may manage an existing Admin. |
 | Admin | Full operational access below Superadmin; create Admin, Accountant, and Teacher accounts; manage/deactivate Accountant and Teacher accounts; manage fee plans, school finance, users, classes, attendance approvals, promotion, migration, and oversight. |
 | Accountant | Fee accounting: find students, explain dues, collect payments, issue/reprint receipts, manage remaining balances and student credit, reconcile collections, and submit special-access requests. No direct fee-plan or historical-payment overwrite. |
 | Teacher | Access assigned classroom data; mark day-wise attendance; request post-submission attendance corrections for Admin approval; make final Promote/Retain decisions for students in the assigned classroom. No fee or unrelated-class access. |
@@ -43,7 +51,7 @@ Operational duties such as admission processing, certificate handling, transport
 
 Account lifecycle rules:
 
-- Superadmin inherits all operational Admin, Accountant, and Teacher access and can view/manage all data in the initial school, but the account-provisioning boundary is explicit: Superadmin creates and manages Admin accounts; Admin creates Admin, Accountant, and Teacher accounts. In a future multi-school version, the Superadmin can manage Admin accounts and data across authorized school boundaries. No application workflow creates a second Superadmin initially.
+- Superadmin inherits all operational Admin, Accountant, and Teacher access and can view/manage all data in the initial school. Superadmin may create Admin, Accountant and Teacher accounts and manages existing staff accounts; Admin may create Admin, Accountant and Teacher accounts but may manage only existing Accountant/Teacher accounts. In a future multi-school version, the Superadmin can manage accounts/data across explicitly authorized school boundaries. No application workflow creates a second Superadmin initially.
 - Admin can create Admin, Accountant, and Teacher accounts and can manage/deactivate Accountant and Teacher accounts.
 - Admin can create another Admin, but only Superadmin can deactivate an Admin.
 - Admin may perform audited Accountant/Teacher role changes and reset their credentials. Admin account reset, deactivation, or demotion remains under Superadmin management; role changes must not bypass this boundary. Deactivation or scope changes revoke affected sessions/access.
@@ -70,7 +78,9 @@ The core operational workflow (Levels 1–4, transport/store operational managem
 - Dedicated background worker queue (e.g., pg-boss or BullMQ) for decoupled job processing.
 - No payment gateway: By school requirement, no online payment gateway or parent online portal is needed; the website operates as an internal ledger for maintaining all fee collection and operational records by school accountants and staff.
 
-**P2 — Expanded ERP modules and future automations:**
+**Historical P2 — expanded ERP modules and future automations:**
+
+Observed module groups below now belong to the approved local parity initiative; the November scope addendum governs their scheduling. Unverified extras and real integrations remain deferred, and no grading/statutory compliance is inferred from a legacy label.
 - Automated communication: Automated SMS and WhatsApp triggers for student absence, dues reminders, and receipts will be introduced at this later stage.
 - Examinations and grading: Marks entry, grading rules, and CBSE-compliant report card printing.
 - HR, payroll, and staff management: Staff directory, leave workflows, biometric attendance, and monthly salary disbursement slips.

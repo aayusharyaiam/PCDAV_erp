@@ -2,22 +2,26 @@
 
 The backend is a NestJS + TypeScript modular monolith using Prisma and PostgreSQL.
 
-**Documentation revision:** 0.7 — 30 October 2026. Core school workflows, academic lifecycle, imports/reports, Devanagari Unicode PDF receipts, and manual fee-counter collection are implemented. This is not a production release; see `../PROGRESS.md` and `../DEPLOYMENT.md` for acceptance gaps, test evidence and the Render procedure.
+**Documentation revision:** 0.8 — 14 November 2026. Core school workflows, academic lifecycle, imports/reports, Devanagari Unicode PDF receipts, and manual fee-counter collection already exist. The complete observed local expansion is approved, **not implemented**; [SPEC-platform.md](../SPEC-platform.md) is still a draft. See [PROGRESS.md](../PROGRESS.md), [capability-map.md](../capability-map.md) and [legacy-parity-audit.md](../legacy-parity-audit.md) for current scope/gaps. No application builds/tests or Render deployment were rerun in this documentation pass.
 
 ## Local setup
 
+Run application commands from `backend/`; use the [root setup](../README.md) for PowerShell and combined startup. Copy the example only in a new workspace, never overwrite an existing `.env`. Keep the actual seed password in that ignored local file; all setup/fixtures must be synthetic and local.
+
 ```bash
-cp .env.example .env
-npm install
-# Option A: Docker from the repository root
-docker compose up -d db
+test -f .env || cp .env.example .env
+npm ci
+# Option A: Docker using the repository's Compose file
+docker compose -f ../compose.yaml up -d db
 # Option B: embedded PostgreSQL helper (keeps data in the OS temp directory)
+# Keep this running in a separate terminal; do not run both database options.
 npm run db:local
 
+# In the application terminal, after setting your private local password in .env:
 npm run db:migrate
-SEED_SUPERADMIN_PASSWORD='use-a-12-character-local-password' npm run db:seed
+npm run db:seed
 # Optional synthetic sample records (development only):
-NODE_ENV=development SEED_SUPERADMIN_PASSWORD='use-a-12-character-local-password' npm run db:seed -- --demo
+npm run db:seed -- --demo
 npm run start:dev
 ```
 
@@ -31,7 +35,7 @@ The seed uses the email `superadmin@pcdav.local` unless `SEED_SUPERADMIN_EMAIL` 
 ## Management-facing API areas
 
 - `/applications`, `/students`, and `/school` — admissions, student records, sessions, classes, and academic setup.
-- `/students/:id/withdraw`, `/students/:id/strike-off`, `/students/:id/transfer`, `/students/:id/readmit`, and `/students/:id/lifecycle` — dated leaving, transfer/readmission and append-only lifecycle history; certificates like TC, SLC, and Fee receipts are to be added and printed with individual student details once base sample files/templates are provided in the project directory.
+- `/students/:id/withdraw`, `/students/:id/strike-off`, `/students/:id/transfer`, `/students/:id/readmit`, and `/students/:id/lifecycle` — dated leaving, transfer/readmission and append-only lifecycle history. Official student certificates such as TC/SLC remain unimplemented and require approved templates; existing fee payment receipts are a separate feature.
 - `/fee-heads`, `/fee-plans`, `/assessments`, `/credits`, and `/students/:id/ledger` — fee configuration, assessment, balance, and credit.
 - `/services` — dated hostel and generic service assignments.
 - `/transport/routes`, `/transport/vehicles`, `/transport/allocations`, and `/transport/report` — transport masters, student allocation, capacity checks, and operational lists.
@@ -48,7 +52,7 @@ The seed uses the email `superadmin@pcdav.local` unless `SEED_SUPERADMIN_EMAIL` 
 
 - Secure cookie session login/logout and CSRF protection.
 - One-school scope with one initial Superadmin.
-- Superadmin/Admin/Accountant/Teacher hierarchy and account lifecycle rules.
+- Superadmin/Admin/Accountant/Teacher hierarchy and account lifecycle rules. Superadmin and Admin may create all three non-Superadmin roles; only Superadmin manages an existing Admin. No second Superadmin may be created.
 - Temporary-password change and session revocation.
 - School profile, academic sessions, classrooms, capacity, subjects, and teacher assignments.
 - Optional one active class-teacher assignment per teacher/session.
@@ -62,7 +66,7 @@ The seed uses the email `superadmin@pcdav.local` unless `SEED_SUPERADMIN_EMAIL` 
 - Student outstanding ledger, oldest-due-first same-student credit allocation, and dated hostel/transport service assignments.
 - Transport operational management: route masters, vehicle/driver masters, dated student allocations, capacity checks, and route/class/vehicle/month reports.
 - Store operational management: groups, vendors, products, stock receipts, inventory movement history, student issues, low-stock visibility, cancellation/return restoration, and open-balance/defaulter views.
-- Student leaving and return management: withdrawal/strike-off reasons and effective dates, dated immutable lifecycle events, permanent admission-number reuse, transfer/readmission enrollment creation, and service cutoffs.
+- Student leaving and return management: withdrawal/strike-off reasons and effective dates, dated immutable lifecycle events, retention of the same student's permanent admission number, transfer/readmission enrollment creation, and service cutoffs. An admission number is never reassigned to a different student.
 - Synthetic migration slice: durable CSV previews retain invalid row errors; commits are atomic and audited, and imported rows link back to their created student, service, master, or stock receipt.
 
 ## API rules
@@ -105,9 +109,9 @@ Supported paths and required CSV columns are:
 
 The migration history contains 17 reviewed migrations, including manual counter method compatibility, lifecycle/import records, and the Family index cleanup (Migration 17). Regenerate Prisma after schema changes (`npm run db:generate`) and deploy reviewed migrations (`npm run db:migrate`). Do not delete history to force deployment. Existing records are not retroactively marked verified; migration backfills use explicit opening entries and retain untraced-history indicators.
 
-`DATABASE_URL=<fresh-disposable-test-url> npm test -- --runInBand` runs 82 integration tests across nine suites using synthetic school IDs, including lifecycle/import/report coverage. Run this against a fresh disposable database/schema, not the seeded demo schema: the database intentionally permits only one Superadmin. `npm run build` compiles the API. Browser contracts and the live end-to-end synthetic Level 4 test are documented in `../frontend/README.md`.
+`DATABASE_URL=<fresh-disposable-test-url> npm test -- --runInBand` runs the backend integration suite using synthetic fixtures, including lifecycle/import/report coverage. The recorded 82-test/nine-suite result is historical, not a fresh November run. Provision an owned, fresh disposable **local** database/schema first, not the seeded demo schema: the database intentionally permits only one Superadmin. The guarded PowerShell procedure is in [SPEC-platform.md](../SPEC-platform.md). `npm run build` compiles the API. Browser contracts and the live end-to-end synthetic Level 4 test are documented in [frontend/README.md](../frontend/README.md).
 
-Remaining production gates: approved financial policy, school UAT, base certificate sample provision (TC, SLC, Fee receipts), physical printer output approval, private object storage, separate production worker, backups/restore, monitoring and live migration. Note: Online payment gateways are excluded by school requirements (internal staff ledger only); automated SMS and WhatsApp communication triggers are deferred to later project stages. Reversal of already-spent advance is supported only when traceable lineage exists; missing historical evidence remains visible and blocks unsafe correction. Import approved live data only after these gates and accountant review.
+Remaining production gates: approved financial policy, school UAT, official certificate templates, physical printer output approval, private object storage, separate production worker, backups/restore, monitoring and live migration. Parent portals and online payment gateways remain excluded. Communications and the other observed missing modules now belong to the approved local initiative, but all external effects must be **simulated/not delivered** with synthetic recipients and no provider/payment/device/conferencing calls. Review the draft platform specification before planning implementation; never test legacy write workflows on the existing website. Reversal of already-spent advance is supported only when traceable lineage exists; missing historical evidence remains visible and blocks unsafe correction. Live data is not authorized for this local initiative.
 
 The Word file in the repository root is a generated management report, not a financial receipt. Receipt PDFs embed TrueType fonts (Noto Sans Devanagari Regular and Bold) supporting Hindi/Devanagari names in addition to standard ASCII text. The current-status receipt PDF worker exists for the synthetic demo, but its PostgreSQL byte storage and bounded in-API worker are not the production object-storage/worker architecture.
 

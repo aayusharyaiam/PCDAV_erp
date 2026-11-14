@@ -7,6 +7,8 @@
 
 **Implementation cross-reference updated:** 14 October 2026. This remains a historical, read-only audit of the legacy ERP, not a current application feature checklist. The replacement now has Levels 1–3, transport/store operations and tested synthetic Level 4 demo controls; see [PROGRESS.md](PROGRESS.md) for current evidence and gaps. No legacy payment/refund action was performed to obtain that implementation evidence. The new code's synthetic tests do not turn the legacy findings marked I/M/U into verified legacy behavior, and do not authorize production collection.
 
+**Read-only follow-up:** 14 November 2026. [legacy-parity-audit.md](legacy-parity-audit.md) contains the complete normalized inventory of 117 routes across 16 groups, 108 completed sanitized structure captures, current local equivalents/gaps, error/withheld pages, and scope reconciliation. The user approved the module boundaries/build order in [capability-map.md](capability-map.md), retained the parent-portal/gateway exclusions and chose local simulation of integrations. Individual module specifications remain review-gated. The tables below retain the October findings; the November audit does not validate legacy write outcomes or change financial/school approval requirements. No application features were added in this follow-up and no legacy records/settings were changed.
+
 ## 1. How to interpret this audit
 
 | Mark | Meaning |
