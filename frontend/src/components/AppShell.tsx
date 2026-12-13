@@ -3,12 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import { api, ApiError, logout, Role, User } from '@/lib/api';
+import { AcademicSession, api, ApiError, logout, Role, School, User } from '@/lib/api';
 
 const links = [
   { href: '/dashboard', label: 'Dashboard', icon: '⌂', roles: ['SUPERADMIN', 'ADMIN', 'ACCOUNTANT', 'TEACHER'] },
   { href: '/applications', label: 'Admissions', icon: '↗', roles: ['SUPERADMIN', 'ADMIN'] },
   { href: '/students', label: 'Students', icon: '◉', roles: ['SUPERADMIN', 'ADMIN', 'ACCOUNTANT', 'TEACHER'] },
+  { href: '/settings/school', label: 'School details', icon: '⚙', roles: ['SUPERADMIN', 'ADMIN'] },
   { href: '/academic', label: 'Academic setup', icon: '▦', roles: ['SUPERADMIN', 'ADMIN', 'TEACHER'] },
   { href: '/attendance', label: 'Attendance', icon: '✓', roles: ['SUPERADMIN', 'ADMIN', 'TEACHER'] },
   { href: '/attendance/corrections', label: 'Attendance corrections', icon: '↺', roles: ['SUPERADMIN', 'ADMIN', 'TEACHER'] },
@@ -44,6 +45,8 @@ export function useStaffUser(): User {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
+  const [schoolName, setSchoolName] = useState<string>();
+  const [sessionName, setSessionName] = useState<string>();
   const [mounted, setMounted] = useState(false);
   const [offline, setOffline] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -61,6 +64,25 @@ export function AppShell({ children }: { children: ReactNode }) {
     }).catch((error: ApiError) => { if (!cancelled && error.status !== 401) setOffline(true); });
     return () => { cancelled = true; };
   }, [attempt, pathname]);
+  const schoolId = user?.schoolId;
+  useEffect(() => {
+    if (!schoolId) return;
+    let active = true;
+    const refreshSchool = () => {
+      void api<School>('/school').then(school => {
+        if (active) setSchoolName(school.name);
+      }).catch(() => {});
+    };
+    refreshSchool();
+    void api<AcademicSession[]>('/school/sessions').then(sessions => {
+      if (active) setSessionName(sessions.find(session => session.current)?.name);
+    }).catch(() => {});
+    window.addEventListener('school-details-changed', refreshSchool);
+    return () => {
+      active = false;
+      window.removeEventListener('school-details-changed', refreshSchool);
+    };
+  }, [schoolId]);
   if (!mounted || !user) return <div className="center-page">{offline ? <><p role="alert">Backend unavailable. Your work has not been submitted.</p><button className="button" onClick={() => setAttempt(value => value + 1)}>Retry connection</button></> : <><div className="spinner" /><p>Checking secure session…</p></>}</div>;
    const protectedLink = [...links].sort((a, b) => b.href.length - a.href.length).find(link => pathname === link.href || pathname.startsWith(`${link.href}/`));
   if (protectedLink && !protectedLink.roles.includes(user.role)) return <div className="center-page"><h1>Access restricted</h1><p>This page is not available for your account.</p><Link href="/dashboard" className="button">Back to dashboard</Link></div>;
@@ -68,12 +90,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   return <div className="app-layout">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">P</div><div><strong>PCDAV ERP</strong><span>School workspace</span></div></div>
-      <div className="context-chip"><span className="status-dot" /> P DAV PUBLIC SCHOOL<span className="context-session">2026–27</span></div>
+      <div className="context-chip"><span className="status-dot" /> {schoolName ?? 'School workspace'}{sessionName && <span className="context-session">{sessionName}</span>}</div>
       <nav className="nav-list">{allowed.map(link => <Link className={`nav-link ${pathname === link.href || pathname.startsWith(`${link.href}/`) ? 'active' : ''}`} href={link.href} key={link.href}><span>{link.icon}</span>{link.label}</Link>)}</nav>
        <div className="sidebar-bottom"><div className="implementation-note"><span>CORE ERP</span><p>Student lifecycle, academics, fee accounting, payment collection, and operations</p></div><button className="logout-link" onClick={() => void logout()}>↪ Sign out</button></div>
     </aside>
     <main className="main-area">
-      <header className="topbar"><button className="mobile-nav-toggle" aria-label="Open navigation" onClick={() => setMenuOpen(true)}>☰</button><div className="breadcrumbs">P DAV PUBLIC SCHOOL <span>/</span> Staff workspace</div><div className="top-actions">{offline && <span className="offline-badge">API reconnecting</span>}<div className="user-pill"><div className="avatar">{user?.name.charAt(0)}</div><div><strong>{user?.name}</strong><span>{roleLabel(user?.role)}</span></div></div></div></header>
+      <header className="topbar"><button className="mobile-nav-toggle" aria-label="Open navigation" onClick={() => setMenuOpen(true)}>☰</button><div className="breadcrumbs">{schoolName && <>{schoolName} <span>/</span> </>}Staff workspace</div><div className="top-actions">{offline && <span className="offline-badge">API reconnecting</span>}<div className="user-pill"><div className="avatar">{user?.name.charAt(0)}</div><div><strong>{user?.name}</strong><span>{roleLabel(user?.role)}</span></div></div></div></header>
       {menuOpen && <div className="mobile-menu-backdrop" onClick={() => setMenuOpen(false)}><nav className="mobile-menu" aria-label="Mobile navigation" onClick={event => event.stopPropagation()}><div className="mobile-menu-header"><strong>PCDAV ERP</strong><button aria-label="Close navigation" onClick={() => setMenuOpen(false)}>×</button></div>{allowed.map(link => <Link className={`nav-link ${pathname === link.href || pathname.startsWith(`${link.href}/`) ? 'active' : ''}`} href={link.href} onClick={() => setMenuOpen(false)} key={link.href}><span>{link.icon}</span>{link.label}</Link>)}<button className="logout-link" onClick={() => void logout()}>Sign out</button></nav></div>}
       <div className="content"><div className="notice demo-banner"><strong>DEMO · Synthetic data only</strong><p>Financial rules are configurable demo defaults. Real-school rates, bank execution, and production use are not approved.</p></div><StaffContext.Provider value={user}>{user.role !== 'TEACHER' && <ApprovalNotification />}{children}</StaffContext.Provider></div>
     </main>

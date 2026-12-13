@@ -8,6 +8,10 @@
 
 **Status:** discovery complete for the visible navigation; the user approved expanded local scope on 14 November 2026. Individual module specifications remain review-gated. **Complete functional parity is not implemented or verified.**
 
+## December 2026 implementation update
+
+The November inventory below remains the live evidence baseline. A new visit could not reach the login page from the workspace. The local dashboard now shows server totals with active-student and classroom scope, and distinguishes missing data from zero. The new School details screen exposes the existing audited settings API to administrators. The staff workspace shows the saved school name and current session. Legacy branding uploads, birthdays, demographic counts, and follow-up widgets remain outstanding.
+
 ## 1. Outcome and safety boundary
 
 The request is to reproduce all existing ERP features locally without changing the existing website. The current local application covers core admissions, student/family records, academic setup, attendance, promotion/lifecycle, fee assessment and collection, receipts, approvals, transport, hostel assignments, store operations, imports, and reports. It does **not** cover every legacy module or every control within those core modules.

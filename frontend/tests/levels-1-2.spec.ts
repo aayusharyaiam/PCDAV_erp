@@ -12,9 +12,12 @@ test.describe('Levels 1–3 staff workflows', () => {
     await page.getByRole('button', { name: 'Sign in securely' }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByText('PCDAV ERP').first()).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Good morning' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Students' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Users & roles' })).toBeVisible();
+    await page.getByRole('link', { name: 'School details' }).click();
+    await expect(page.getByRole('heading', { name: 'School details' })).toBeVisible();
+    await expect(page.getByLabel('School name')).not.toBeEmpty();
   });
 
   test('searches the registry and opens Student 360', async ({ page }) => {
@@ -66,7 +69,7 @@ test.describe('Levels 1–3 staff workflows', () => {
   test('keeps the main staff workflows usable on a mobile viewport', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page);
-    await expect(page.getByRole('heading', { name: 'Good morning' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
     await page.getByRole('button', { name: 'Open navigation' }).click();
     await expect(page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Students' })).toBeVisible();
     await page.getByRole('link', { name: 'Students' }).click();

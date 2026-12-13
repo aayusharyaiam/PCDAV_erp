@@ -1,11 +1,124 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { api, Application, ClassOffering, School, Student, User } from '@/lib/api';
-import { AppShell, PageHeader, StatCard, StatusBadge } from '@/components/AppShell';
+import { api, AcademicSession, Application, ClassOffering, School, Student } from '@/lib/api';
+import { AppShell, PageHeader, StatCard, StatusBadge, useStaffUser } from '@/components/AppShell';
 
 export default function DashboardPage() {
-  const [school, setSchool] = useState<School | null>(null); const [users, setUsers] = useState<User[]>([]); const [students, setStudents] = useState<Student[]>([]); const [applications, setApplications] = useState<Application[]>([]); const [classes, setClasses] = useState<ClassOffering[]>([]); const [error, setError] = useState('');
-  useEffect(() => { const stored = window.localStorage.getItem('pcdav_user'); const role = stored ? (JSON.parse(stored) as User).role : 'TEACHER'; const safe = <T,>(request: Promise<T>, fallback: T) => request.catch(() => fallback); void Promise.all([safe(api<School>('/school'), null), safe(role === 'SUPERADMIN' || role === 'ADMIN' ? api<{ items: User[] }>('/users?limit=5') : Promise.resolve({ items: [] }), { items: [] }), safe(api<{ items: Student[] }>('/students?limit=5'), { items: [] }), safe(role === 'SUPERADMIN' || role === 'ADMIN' ? api<{ items: Application[] }>('/applications?limit=5') : Promise.resolve({ items: [] }), { items: [] }), safe(api<{ items: ClassOffering[] }>('/school/classes?limit=50'), { items: [] })]).then(([s,u,st,a,c]) => { setSchool(s); setUsers(u.items); setStudents(st.items); setApplications(a.items); setClasses(c.items); }).catch(e => setError(e instanceof Error ? e.message : 'Unable to load dashboard')); }, []);
-  return <AppShell><PageHeader eyebrow="Overview" title="Good morning" description={`Your school operations at a glance${school ? ` · ${school.name}` : ''}.`} action={<Link className="button" href="/applications">New application</Link>} />{error && <div className="notice error">{error}</div>}<div className="stats-grid"><StatCard label="Active students" value={students.length || '—'} detail="Searchable registry" tone="blue" /><StatCard label="Applications" value={applications.length || '—'} detail="Latest records" tone="amber" /><StatCard label="Classrooms" value={classes.length || '—'} detail="Current session" tone="green" /><StatCard label="Staff accounts" value={users.length || '—'} detail="Permission controlled" tone="purple" /></div><div className="dashboard-grid"><section className="panel"><div className="panel-header"><div><h2>Recent applications</h2><span>Admission pipeline</span></div><Link className="text-link" href="/applications">View all →</Link></div><div className="table-wrap"><table><thead><tr><th>Applicant</th><th>Applied class</th><th>Status</th><th>Updated</th></tr></thead><tbody>{applications.map(app => <tr key={app.id}><td><strong>{app.studentName}</strong><small className="muted">{app.guardianName}</small></td><td>{app.appliedGrade}</td><td><StatusBadge status={app.status} /></td><td className="muted">{new Date(app.updatedAt).toLocaleDateString('en-IN')}</td></tr>)}</tbody></table>{!applications.length && <div className="empty-state">No applications yet.</div>}</div></section><section className="panel"><div className="panel-header"><div><h2>Classrooms</h2><span>Capacity snapshot</span></div><Link className="text-link" href="/academic">Manage →</Link></div><div className="capacity-list">{classes.slice(0,6).map(item => <div className="capacity-row" key={item.id}><div><strong>{item.grade} {item.section}</strong><span>{item.stream || 'General'}</span></div><div className="capacity-bar"><i style={{ width:`${Math.min(100, ((item.activeEnrollmentCount ?? 0) / item.capacity) * 100)}%` }} /></div><small>{item.activeEnrollmentCount ?? 0}/{item.capacity}</small></div>)}</div></section></div><section className="panel section-panel"><div className="panel-header"><div><h2>Student registry</h2><span>Admission number is the primary school identifier</span></div><Link className="button secondary" href="/students">Open registry</Link></div><div className="table-wrap"><table><thead><tr><th>Admission no.</th><th>Student</th><th>Guardian</th><th>Status</th><th /></tr></thead><tbody>{students.map(student => <tr key={student.id}><td className="primary-text">{student.admissionNumber}</td><td><strong>{student.name}</strong><small className="muted">{student.dateOfBirth}</small></td><td>{student.guardianName || '—'}</td><td><StatusBadge status={student.status} /></td><td><Link className="text-link" href={`/students/${student.id}`}>Open →</Link></td></tr>)}</tbody></table>{!students.length && <div className="empty-state">No students found.</div>}</div></section></AppShell>;
+  return <AppShell><Dashboard /></AppShell>;
+}
+
+type Page<T> = { items: T[]; total: number };
+
+function Dashboard() {
+  const { role } = useStaffUser();
+  const admin = role === 'SUPERADMIN' || role === 'ADMIN';
+  const teacher = role === 'TEACHER';
+  const [school, setSchool] = useState<School>();
+  const [students, setStudents] = useState<Page<Student>>();
+  const [applications, setApplications] = useState<Page<Application>>();
+  const [staffTotal, setStaffTotal] = useState<number>();
+  const [classes, setClasses] = useState<Page<ClassOffering>>();
+  const [session, setSession] = useState<AcademicSession>();
+  const [failed, setFailed] = useState<string[]>([]);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const load = <T,>(label: string, request: Promise<T>, onSuccess: (data: T) => void) => {
+      void request.then(data => {
+        if (active) onSuccess(data);
+      }).catch(() => {
+        if (active) setFailed(labels => [...labels, label]);
+      });
+    };
+    setFailed([]);
+    setSchool(undefined);
+    setStudents(undefined);
+    setApplications(undefined);
+    setStaffTotal(undefined);
+    setClasses(undefined);
+    setSession(undefined);
+    load('school details', api<School>('/school'), setSchool);
+    load('active students', api<Page<Student>>('/students?status=ACTIVE&limit=5'), setStudents);
+    load('classrooms', api<AcademicSession[]>('/school/sessions').then(async sessions => {
+      const current = sessions.find(item => item.current);
+      const result = current
+        ? await api<Page<ClassOffering>>('/school/classes?limit=6&sessionId=' + encodeURIComponent(current.id))
+        : { items: [], total: 0 };
+      return { current, result };
+    }), ({ current, result }) => {
+      setSession(current);
+      setClasses(result);
+    });
+    if (admin) {
+      load('applications', api<Page<Application>>('/applications?limit=5'), setApplications);
+      load('staff accounts', api<{ total: number }>('/users?limit=1'), data => setStaffTotal(data.total));
+    }
+    return () => { active = false; };
+  }, [admin, attempt, role]);
+
+  const count = (total: number | undefined, label: string) =>
+    total ?? (failed.includes(label) ? '—' : '…');
+
+  return (
+    <>
+      <PageHeader title="Dashboard" description={school?.name} action={admin && <Link className="button" href="/applications">New application</Link>} />
+      {failed.length > 0 && (
+        <div className="notice error" role="alert">
+          Could not load {failed.join(', ')}. <button className="button secondary" onClick={() => setAttempt(value => value + 1)}>Retry</button>
+        </div>
+      )}
+      <div className="stats-grid">
+        <StatCard label="Active students" value={count(students?.total, 'active students')} detail={teacher ? 'Assigned classrooms' : 'School registry'} />
+        <StatCard label="Classrooms" value={count(classes?.total, 'classrooms')} detail={session?.name ?? 'Current session'} tone="green" />
+        {admin && <>
+          <StatCard label="Applications" value={count(applications?.total, 'applications')} detail="All application statuses" tone="amber" />
+          <StatCard label="Staff accounts" value={count(staffTotal, 'staff accounts')} detail="School accounts" tone="purple" />
+        </>}
+      </div>
+      <div className="dashboard-grid">
+        {admin && <section className="panel">
+          <div className="panel-header"><h2>Recent applications</h2><Link className="text-link" href="/applications">View all →</Link></div>
+          {applications && (applications.items.length ? (
+            <div className="table-wrap"><table>
+              <thead><tr><th>Applicant</th><th>Applied class</th><th>Status</th><th>Updated</th></tr></thead>
+              <tbody>{applications.items.map(app => <tr key={app.id}>
+                <td><strong>{app.studentName}</strong><small className="muted">{app.guardianName}</small></td>
+                <td>{app.appliedGrade}</td><td><StatusBadge status={app.status} /></td>
+                <td>{new Date(app.updatedAt).toLocaleDateString('en-IN')}</td>
+              </tr>)}</tbody>
+            </table></div>
+          ) : <div className="empty-state">No applications yet.</div>)}
+        </section>}
+        <section className="panel">
+          <div className="panel-header"><h2>Classroom capacity</h2>{(admin || teacher) && <Link className="text-link" href="/academic">Open academic setup →</Link>}</div>
+          {classes && (classes.items.length ? (
+            <div className="capacity-list">{classes.items.map(item => {
+              const enrolled = item.activeEnrollmentCount ?? 0;
+              const percent = item.capacity > 0 ? Math.min(100, 100 * enrolled / item.capacity) : 0;
+              return <div className="capacity-row" key={item.id}>
+                <div><strong>{item.grade} {item.section}</strong><span>{item.stream || 'General'}</span></div>
+                <div className="capacity-bar" aria-hidden="true"><i style={{ width: percent + '%' }} /></div>
+                <small>{enrolled}/{item.capacity}</small>
+              </div>;
+            })}</div>
+          ) : <div className="empty-state">{session ? 'No classrooms in your view.' : 'No current academic session.'}</div>)}
+        </section>
+      </div>
+      <section className="panel section-panel">
+        <div className="panel-header"><h2>Active student registry</h2><Link className="button secondary" href="/students">Open registry</Link></div>
+        {students && (students.items.length ? (
+          <div className="table-wrap"><table>
+            <thead><tr><th>Admission no.</th><th>Student</th>{!teacher && <th>Guardian</th>}<th>Class</th><th /></tr></thead>
+            <tbody>{students.items.map(student => <tr key={student.id}>
+              <td className="primary-text">{student.admissionNumber}</td><td><strong>{student.name}</strong></td>
+              {!teacher && <td>{student.guardianName || '—'}</td>}<td>{student.className || '—'}</td>
+              <td><Link className="text-link" href={'/students/' + student.id}>Open →</Link></td>
+            </tr>)}</tbody>
+          </table></div>
+        ) : <div className="empty-state">No active students found.</div>)}
+      </section>
+    </>
+  );
 }
