@@ -2,11 +2,11 @@
 
 The backend is a NestJS + TypeScript modular monolith using Prisma and PostgreSQL.
 
-**Documentation revision:** 0.8 — 14 November 2026. Core school workflows, academic lifecycle, imports/reports, Devanagari Unicode PDF receipts, and manual fee-counter collection already exist. The complete observed local expansion is approved, **not implemented**; [SPEC-platform.md](../SPEC-platform.md) is still a draft. See [PROGRESS.md](../PROGRESS.md), [capability-map.md](../capability-map.md) and [legacy-parity-audit.md](../legacy-parity-audit.md) for current scope/gaps. No application builds/tests or Render deployment were rerun in this documentation pass.
+Core school workflows include staff authorization, school and academic settings, admissions, student records, attendance, financial receipts and manual fee-counter operations. The [parity audit](../legacy-parity-audit.md) records current coverage and gaps. The [platform specification](../SPEC-platform.md) remains a draft.
 
 ## Local setup
 
-Run application commands from `backend/`; use the [root setup](../README.md) for PowerShell and combined startup. Copy the example only in a new workspace, never overwrite an existing `.env`. Keep the actual seed password in that ignored local file; all setup/fixtures must be synthetic and local.
+Run application commands from `backend/`; use the [root setup](../README.md) for combined startup. Copy the example only in a new workspace, never overwrite an existing `.env`. Keep the actual seed password in that ignored local file; all setup/fixtures must be synthetic and local.
 
 ```bash
 test -f .env || cp .env.example .env
@@ -19,9 +19,9 @@ npm run db:local
 
 # In the application terminal, after setting your private local password in .env:
 npm run db:migrate
-npm run db:seed
-# Optional synthetic sample records (development only):
-npm run db:seed -- --demo
+# Choose one seed mode for the fresh database:
+# npm run db:seed          # Superadmin only
+npm run db:seed -- --demo   # Superadmin and synthetic sample records
 npm run start:dev
 ```
 

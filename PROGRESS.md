@@ -1,20 +1,12 @@
 # PCDAV ERP implementation progress
 
-**Last updated:** 14 November 2026
-**Documentation revision:** 0.8 — complete legacy audit, approved capability scope and first module-specification review
-**Repository baseline:** `8b94530`; this parity continuation changes documentation only, not application features
-**Current branch:** `main`
-**Current milestone:** Full legacy scope/boundaries approved; platform module specification is the next review gate. Existing core workflows remain synthetic-data-only; the previously recorded Render deployment was not modified or reverified in this audit.
+## 13 December 2026 — current handoff
 
-## How to resume this project
+Start with [README.md](README.md) for setup and the [parity audit](legacy-parity-audit.md) for the current comparison. Share the [School Management Review Guide](PCDAV-school-management-guide.docx) with school staff to review the demo. The Word and Markdown comparisons have the same 117 legacy route rows.
 
-1. Read this file first.
-2. Read `README.md` for the current local commands.
-3. Read `prd.md`, `design.md`, and `trd.md` for the approved product and technical contract.
-   For the full-parity request, also read `legacy-parity-audit.md` and the approved `capability-map.md`. Review each module specification before implementing its missing slices; retained exclusions and school-policy gates still apply.
-4. Run `git log --oneline --decorate -10` and `git status` before changing code.
-5. Start the backend before the frontend for a live local flow; the frontend uses same-origin `/api/v1` requests proxied to `API_INTERNAL_URL` (default `http://127.0.0.1:4000`).
-6. Use the development credentials in `backend/.env.example` only for local development.
+Application baseline `0abb5e1` includes scoped dashboard totals, school settings, subject-to-classroom assignment and academic-session controls. Functional parity remains incomplete. The [capability map](capability-map.md) records the approved module sequence, and [SPEC-platform.md](SPEC-platform.md) retains the draft first-module requirements and open decisions.
+
+The records below describe earlier work. Use the current audit and source when the older snapshots differ.
 
 ## 14 November 2026 — full legacy-parity discovery
 
@@ -48,7 +40,7 @@ Review that specification before its technical plan or implementation. Subsequen
 - Level 2 backend: admission applications, duplicate suggestions, staged decisions, capacity validation, atomic admission-number allocation, retry-safe enrollment, family/guardian/sibling records, enrollment history, Student 360, Teacher classroom scope, and document metadata/uploads.
 - Level 1–2 frontend committed in `e904109`: login/password-change, role-aware dashboard shell, users, academic setup, applications, review/enrollment, student registry, Student 360, audit history, responsive UI, and API reconnect state.
 - PostgreSQL integration suite covers 76 Level 1–4 and financial-control workflow/security scenarios across seven suites.
-- Word report regenerated from `school-review-report.md` at revision 0.5; it now explains the synthetic Level 4 payment/approval/report/PDF/close flow and the unfinished production gates alongside students, fees, transport and store.
+- The historical October management report covered the synthetic Level 4 payment, approval, report, PDF and close flows. Its current replacement is the [School Management Review Guide](PCDAV-school-management-guide.docx).
 - Reproducible Word generation and standard-library package/source-text validation are retained in `tools/`. An earlier report revision was opened with Word COM; the current revision has structural/text validation only, not a fresh visual Word/printer review.
 - Level 3 backend: Admin-managed fee heads and versioned fee plans, integer-paise rules, effective dates, monthly/annual/half-yearly/one-time periods, class/entry/category eligibility, assessment previews, idempotent obligation commits, outstanding ledger totals, same-student credit, and dated hostel/transport service assignments.
 - Level 3 frontend: fee-plan, student-ledger, and transport/hostel workspaces with role-aware navigation, amount validation, assessment preview, and mobile-safe layouts.
@@ -79,7 +71,7 @@ Review that specification before its technical plan or implementation. Subsequen
 - The frontend TypeScript check and production build pass. The existing browser contract fixtures were updated for the simplified manual-counter methods; the full browser contract run is the remaining check before this commit.
 - The browser contract run was attempted but could not launch because this environment does not have the Playwright Chromium binary installed. Run `npx playwright install chromium` on a machine with browser-download access, then rerun the contract suite.
 - Backend build, frontend production build, frontend app/test TypeScript checks and PDF/backend suites pass. Standalone lint remains unconfigured (`next lint` requests interactive setup). PDF content is developer-verified; physical printer output, school UAT, external bank/refund settlement and production recovery remain open.
-- Documentation source and Word artifact are kept together: edit `school-review-report.md`, run `npm --prefix tools run build-school-report`, then validate the generated `PCDAV_school_ERP_school_review_report.docx` before committing.
+- Edit the shared review and comparison sections in [legacy-parity-audit.md](legacy-parity-audit.md). Regenerate the [School Management Review Guide](PCDAV-school-management-guide.docx) with `npm --prefix tools run build-school-report` and validate it with `python3 tools/validate-school-report.py`.
 - Current management DOCX validation passes: 22 ZIP parts, XML and internal relationships valid, all 301 source-text fragments present, 19,233 extracted text characters. Run `python3 tools/validate-school-report.py` after regeneration. This is a management artifact, separate from the synthetic receipt PDF worker.
 
 ## Current implementation contract

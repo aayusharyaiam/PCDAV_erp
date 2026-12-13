@@ -2,11 +2,11 @@
 
 The frontend is a Next.js + React + TypeScript staff workspace. It is deliberately separate from `backend/` for independent Render deployment.
 
-**Documentation revision:** 0.8 — 14 November 2026. This is a synthetic-data staff workspace, not an approved production release. The observed local expansion is approved, **not implemented**; [SPEC-platform.md](../SPEC-platform.md) is still a draft. Read [PROGRESS.md](../PROGRESS.md), [legacy-parity-audit.md](../legacy-parity-audit.md) and [capability-map.md](../capability-map.md) for the current scope/gaps. Application builds/browser tests and the earlier Render deployment were not rerun in this documentation pass.
+The staff demo uses synthetic data. The [parity audit](../legacy-parity-audit.md) compares the current screens with 117 legacy routes. Use the [School Management Review Guide](../PCDAV-school-management-guide.docx) for staff walkthroughs.
 
 ## Local setup
 
-Run from `frontend/`, with the local database/API already running. Preserve an existing `.env.local`; the [root README](../README.md) provides PowerShell equivalents and combined `npm run dev` startup.
+Run from `frontend/`, with the local database/API already running. Preserve an existing `.env.local`; the [root README](../README.md) provides combined `npm run dev` startup.
 
 ```bash
 test -f .env.local || cp .env.example .env.local
@@ -20,9 +20,9 @@ Open `http://localhost:3000`. Browser API calls use same-origin `/api/v1` routes
 
 - Staff sign-in and forced first-login password change.
 - Role-aware navigation for Superadmin, Admin, Accountant, and Teacher.
-- Dashboard with application/class/staff/student lists. Current shell school/session labels are partly hard-coded, and summary cards use capped list lengths rather than reconciled school totals; dynamic context/search and full aggregates remain parity gaps.
+- Dashboard cards use server totals with role and session scope where applicable. The sidebar shows the saved school and current session.
 - User and role management screen with hierarchy-aware account creation/deactivation controls.
-- Academic setup screen for sessions, classrooms, capacity, and Admin class-teacher assignment.
+- School settings for contact details and admission prefix. Academic setup covers session status, classrooms, capacity and class-teacher assignment. Admins can create subjects and assign them to classrooms.
 - Admissions list, filters, draft registration modal, application review, approval, and enrollment confirmation.
 - Student registry with admission-number-first search.
 - Student 360 with identity, family/guardians, enrollment history, admission history, and permission-sensitive details.

@@ -1,12 +1,12 @@
 # Legacy ERP parity audit
 
-**Review:** 14 November 2026
+**Reviewed:** 13 December 2026
+
+**Application baseline:** `0abb5e1`
 
 **Legacy portal:** <https://pdav.webanlytic.in/software/login/index>
 
-**Local project:** `C:\Users\aayus\working-ly\PCDAV_erp`
-
-**Status:** discovery complete for the visible navigation; the user approved expanded local scope on 14 November 2026. Individual module specifications remain review-gated. **Complete functional parity is not implemented or verified.**
+**Status:** Functional parity remains incomplete.
 
 ## December 2026 implementation update
 
@@ -16,16 +16,63 @@ The 108 routes with November page captures returned 97 HTTP 200, seven HTTP 404,
 
 Local changes since November include scoped dashboard totals, editable school contact details, and the current session in the staff workspace. Admins can now create subjects and assign them to classrooms at `/academic/subjects`. At `/academic` they can also make an existing session current and open or close admissions. Legacy branding uploads, demographic and birthday widgets, activity types, and the full next-class mapping workflow remain pending.
 
+## School management review
+
+This guide is for reviewing the PCDAV staff ERP with sample data. Sign in at the review site provided by your administrator. The sidebar shows the pages available to your account. Use a separate demo account for each role you want to review. Record the result as Pass, Issue, or Blocked and note the screen, role, and sample record used.
+
+Use sample student and payment records. The fee counter records payment details and generates demo receipts. It does not move money or send messages. The public parent portal and live payment gateway are outside the approved scope.
+
+### What you can check in the new ERP
+
+| Workspace | Who checks it | What to try with sample data |
+|---|---|---|
+| Sign in, dashboard and account access | All staff | Sign in, check the school and session, compare visible totals with the appropriate registry, and sign out. Check that restricted pages remain unavailable. |
+| School details, users and audit history | Admin or Superadmin | Review the school name, contact details and admission prefix. Review staff access and find a recorded settings change in Audit history. |
+| Academic setup and Subjects | Admin or Superadmin | Create a sample session and classroom, set the current session, change admissions availability, add a subject, assign it to a classroom and reload to confirm it stayed saved. |
+| Admissions and Students | Admin or Superadmin | Register a sample applicant, check duplicate suggestions, review the application and enroll it. Find the student by admission number. Open the student record to review guardians, class history and documents, where available to your role. |
+| Attendance and attendance corrections | Teacher and Admin | Mark a class register on a sample date. Request a correction using the Teacher account and review it using the Admin account. Reopen the register to check the outcome. |
+| Promote / Retain and student lifecycle | Teacher and Admin | Record a sample decision, preview a promotion batch and inspect the destination class. With a disposable student record, check withdrawal, transfer or readmission history. |
+| Fee plans, fee ledger and service charges | Admin and Accountant | Use an existing sample plan or configure one with an Admin account. Preview and assess a charge. Compare the resulting balances and check the effect of dated hostel or transport assignments. |
+| Collect payment, Receipts and Student statement | Accountant or Admin | Record a sample partial payment and compare the remaining amount with the statement. Open a receipt, request a PDF and check that the receipt shows the current status. |
+| Cashier shifts, approval inbox and financial reports | Accountant and Admin | Open a demo shift, record a sample cash movement, submit a correction request and review it with an Admin account. Compare receipt totals with the cashier reconciliation and report filters. |
+| Transport management | Admin or Accountant | Review a sample route, vehicle and driver, assign a student for a date range and check the allocation report and history. |
+| Store management and store reports | Admin or Accountant | Review the product and supplier records, post a sample stock receipt and issue an item to a student. Compare stock and outstanding items with the store reports. |
+| Imports and enrollment reports | Admin or Superadmin | Preview a small synthetic CSV, inspect validation errors, import the valid rows and check the resulting records and report totals. |
+
+### Existing ERP compared with the new ERP
+
+| Area | Existing ERP | New ERP | Remaining work or evidence |
+|---|---|---|---|
+| Home | School counters, birthday lists and filters | School dashboard with role-aware totals, recent applications and classroom capacity | Birthdays, demographic breakdowns and follow-up metrics |
+| Manage School | School and session settings, access, classes, subjects and other masters | School contact settings, staff access by role, sessions, classrooms and subject assignment | Branding, additional masters and configuration screens, and configurable access rules |
+| Front Office | Visitors, gate passes, calls, requests, post, complaints and tasks | Admissions records capture some enquiry information | Dedicated front-office registers and their approval workflows |
+| Admissions | Enquiries, registration, evaluation, confirmation and prospectus records | Applications, duplicate checks, review and enrollment | Evaluation scoring, follow-up history, detailed profile fields and prospectus transactions |
+| Sibling Management | Sibling linking, ranking and lists | Family and guardian records, with a family-link API | Operator linking, rank, dashboard and printed lists |
+| Fee Management | Collection, dues, receipts, discounts, fines, hostel and fee reminders | Fee plans, assessment, collections, dues, receipt history, dated services and statement | Individual concessions, fine and reminder rules, historical reports and exact print formats |
+| Store Management | Stock, products, vendors, issues, receipts and collection reports | Products, vendors, stock receipts, issues, cancellations and operational reports | Full legacy reporting, filters, edit screens and print formats |
+| Student Management | Student register, master editing, filters, certificates and student print lists | Registry, Student 360, lifecycle operations and enrollment reports | Profile field coverage, advanced filters, bulk editing, ID cards and certificates |
+| Exam Management | Exam setup, marks, datesheets and academic reports | Subjects and daily attendance are available as building blocks | Exam records, marking, grading, publication and approved outputs |
+| Application Management | Gallery, syllabus, calendar, diary, classes, online exams and courses | Staff ERP screens for local school operations | Staff app-content workflows and confirmation of unclear legacy screens |
+| Timetable | Time slots, class schedules and substitutions | Class-teacher assignments | Period timetable, conflict checks and substitutions |
+| Communications | Announcements, inbox and channel logs | Staff approval inbox for financial requests | School announcements, message templates, delivery simulation and logs |
+| Transport Management | Route and vehicle records, allocations and printed lists | Routes, vehicles, driver details, capacity checks and dated student allocation | Route hierarchy, full master editing, bus passes and printed sheets |
+| Finance Management | Accounts, income and expense vouchers, and books | Fee-counter ledger, shift close, corrections, reconciliation and reports | School-wide accounts, non-fee vouchers and financial books |
+| Employee Management | Employee profiles, directory and employment status | Staff sign-in accounts with role controls | Employee records, directory, job history and employee lifecycle |
+| Manual Attendance | Student and employee registers and reports | Daily student attendance and correction requests | Employee attendance, working-day rules and summary reports |
+
+### Record your findings
+
+For each issue, note the workspace, the task you tried, your account role, what you expected, and what you saw. Use sample record numbers in feedback. Mark a gap as Blocked when the comparison table lists the workflow as pending. School sign-off on policy, printed formats and real-data readiness is a separate step.
+
 ## 1. Outcome and safety boundary
 
-The request is to reproduce all existing ERP features locally without changing the existing website. The current local application covers core admissions, student/family records, academic setup, attendance, promotion/lifecycle, fee assessment and collection, receipts, approvals, transport, hostel assignments, store operations, imports, and reports. It does **not** cover every legacy module or every control within those core modules.
+This section records the November 2026 structure capture and its operating boundaries. The current local application covers core admissions, student/family records, academic setup, attendance, promotion/lifecycle, fee assessment and collection, receipts, approvals, transport, hostel assignments, store operations, imports, and reports. It does **not** cover every legacy module or every control within those core modules.
 
 - The normalized sidebar has **117 unique page routes across 16 groups**, including Home.
 - **108 sanitized page-structure records** were captured: **97 HTTP 200**, **7 HTTP 404**, and **4 HTTP 500**. Three HTTP-200 pages also displayed PHP errors.
 - One fee-dashboard navigation stalled; eight other routes were withheld for safety or historical timeout concerns. They remain in the inventory.
 - Every saved structure record reported the read-only guard active. The final captured POST list contained only the authorized login request. No record/settings changes, payment collection, approval, promotion, certificate/receipt issuance, or notification sending was submitted.
-- The authenticated audit browser and its remaining isolated-profile Chrome processes were closed after discovery. Do not reopen production merely to fill documentation gaps.
-- This parity discovery adds documentation only. **No new ERP application features, migrations, commits, pushes, or deployments occurred during discovery.** The user's subsequent repository commit/push request does not approve the draft specification or authorize implementation, deployment or legacy-site changes. Pre-existing local work is preserved, apart from the separately approved example-password sanitization and root-lockfile repair.
+- The authenticated audit browser and its remaining isolated-profile Chrome processes were closed after discovery.
 
 Production inspection establishes visible structure, not transaction outcomes. Scripts, fetch/XHR, background connections, timers, pop-ups, and post-login interaction/submission were blocked. Consequently, some dynamic grids, dependent selectors, and forms did not load. A zero-control capture does not prove that a feature has no controls. An HTTP-200 page does not prove that a workflow works.
 
@@ -62,7 +109,7 @@ Routes below are relative to `https://pdav.webanlytic.in/software/`; spelling an
 | November structures | Temporary `C:\Users\aayus\AppData\Local\Temp\opencode\pcdav-live-structure\`; 108 JSON records with requested path, capture time, guard state, response status, error signals, headings, tabs, control descriptors, form destinations/methods, buttons, and table headings. Filename convention: controller + `__` + action + `.json`. This document retains the route-level findings and selected structural details; temporary files are not a permanent archive. |
 | Historical legacy evidence | [feature-audit.md](feature-audit.md), evidence E01–E40, and [reference-data.md](reference-data.md). Earlier observed options and source-defined behavior are historical, not re-executed November workflows. |
 | Approved boundaries | [prd.md](prd.md), [trd.md](trd.md), [design.md](design.md), and [roadmap.md](roadmap.md). The parity request has not yet superseded exclusions, permissions, or policy gates. |
-| Current local evidence | Source inventory on 14 November 2026 at repository baseline `8b94530`, plus the pre-existing working-tree changes. Source presence is not a fresh runtime test. [PROGRESS.md](PROGRESS.md) separates historical verification from this audit. |
+| Current local evidence | Current source inventory at `0abb5e1`, including 33 Next.js page entries (root redirect included), role navigation, controllers and persistence. Older captures remain the source for historical control counts. [PROGRESS.md](PROGRESS.md) preserves earlier implementation and test history. |
 
 Local implementation sources used for mapping:
 
@@ -73,6 +120,28 @@ Local implementation sources used for mapping:
 - `backend/src/fees.controller.ts`, `services.controller.ts`, `transport.controller.ts`, and `store.controller.ts`: assessment and operational masters/assignments.
 - `backend/src/payments.controller.ts`, `payment.service.ts`, `approval.controller.ts`, `receipt-pdf.renderer.ts`, and the finance services: payments, corrections, receipts, and synthetic financial controls.
 - `backend/src/attendance.controller.ts`, `attendance.service.ts`, `promotion.controller.ts`, `lifecycle.controller.ts`, `imports.controller.ts`, `reports.controller.ts`, and `reports.service.ts`: classroom attendance, lifecycle, imports, and report definitions.
+
+### Current verification
+
+- The backend and frontend production builds passed. The 33 route entries in the screen inventory below match the frontend source tree.
+- All 17 migrations applied on a fresh disposable PostgreSQL database. On the pinned Node.js 22.23.3 runtime, 81 of 82 backend tests passed. In `backend/test/receipt-pdf.spec.ts`, the unsupported-text assertion expects the Devanagari name fixture to fail, while the renderer with bundled Devanagari fonts returns a ready PDF. The suite remains red until that expectation is reconciled with the intended supported text.
+- The earlier run on Node.js 26.15.0 also failed while decompressing PDF content in the concurrent-void test helper. That assertion passed on the pinned runtime.
+- The Word package and its comparison tables were validated against this Markdown. Visual pagination, physical printing and school acceptance still require review.
+
+### Current ERP screen inventory
+
+Use this reverse index when checking whether a local feature already exists. Several legacy screens map to one staff workspace, and some local workflows have no one-to-one legacy page. Verify access in both `AppShell.tsx` and the matching API controller. Account role, school scope and classroom assignment can change what is available.
+
+| Local area | Route(s) |
+|---|---|
+| Entry and session | `/`, `/login`, `/change-password`, `/dashboard` |
+| Settings and access | `/settings/school`, `/users`, `/audit` |
+| Academics and attendance | `/academic`, `/academic/subjects`, `/attendance`, `/attendance/corrections`, `/promotion` |
+| Admissions, students and lifecycle | `/applications`, `/applications/[id]`, `/students`, `/students/[id]`, `/lifecycle/withdrawals`, `/lifecycle/transfer-readmission`, `/imports` |
+| Fees and student receipts | `/fees/plans`, `/fees/ledger`, `/fees/collect`, `/receipts`, `/statements` |
+| Cashier and approvals | `/cashier`, `/finance/policy`, `/finance/requests` |
+| Transport, hostel and store | `/transport`, `/services`, `/store` |
+| Reporting | `/reports`, `/reports/enrollment`, `/reports/operations` |
 
 ## 3. Complete route-to-local gap matrix
 
@@ -309,7 +378,7 @@ The legacy registration exposes 47 controls, including repeated salutation/name 
 ### Global shell and security
 
 - Historical E01 records menu filtering, global search, school/session controls, theme/layout/fullscreen, browser print, translation, account lock and logout. November navigation inventory is complete, but these global interactions were not exercised.
-- Local role-aware/mobile navigation and logout exist. There is no equivalent complete global search, configurable display/translation/lock workflow, or school switcher. The initial single-school boundary remains approved; dynamic current-session context should replace hard-coded labels without adding multi-school authorization implicitly.
+- Local role-aware/mobile navigation and logout exist. There is no equivalent complete global search, configurable display/translation/lock workflow, or school switcher. The approved single-school boundary remains in place. The staff shell shows the saved school name and current academic session.
 - Keep secure staff password resets, hashed credentials, explicit save/review and API authorization. Do not clone exposed password lists, HTML error output, dangerous GET actions, autosave side effects or financial hard deletion.
 
 ## 5. Unavailable evidence and existing scope conflicts

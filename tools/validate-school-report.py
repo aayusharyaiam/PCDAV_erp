@@ -11,31 +11,52 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "school-review-report.md"
-REPORT = ROOT / "PCDAV_school_ERP_school_review_report.docx"
+SOURCE = ROOT / "legacy-parity-audit.md"
+REPORT = ROOT / "PCDAV-school-management-guide.docx"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 
 def clean(value):
-    value = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1 (\2)", value)
+    value = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1", value)
     value = re.sub(r"\*\*([^*]+)\*\*", r"\1", value)
     value = re.sub(r"`([^`]+)`", r"\1", value)
     return " ".join(value.split())
 
 
-def source_fragments():
-    for line in SOURCE.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line in ("---", "***"):
-            continue
-        if line.startswith("|"):
-            cells = line.strip("|").split("|")
-            if all(re.fullmatch(r":?-{3,}:?", cell.strip()) for cell in cells):
+def audit_section(markdown, start, end):
+    return markdown.split(start + "\n", 1)[1].split(end + "\n", 1)[0].strip()
+
+
+def source_content():
+    markdown = SOURCE.read_text(encoding="utf-8")
+    management = audit_section(markdown, "## School management review", "## 1. Outcome and safety boundary")
+    routes = audit_section(markdown, "## 3. Complete route-to-local gap matrix", "## 4. Cross-cutting field and workflow gaps")
+    tables = []
+    text = []
+    for section in (management, routes):
+        table = []
+        for line in section.splitlines() + [""]:
+            line = line.strip()
+            if line.startswith("|"):
+                row = [clean(cell) for cell in line.strip("|").split("|")]
+                if not all(re.fullmatch(r":?-{3,}:?", cell) for cell in row):
+                    table.append(row)
                 continue
-            yield from (clean(cell) for cell in cells if cell.strip())
-        else:
-            line = re.sub(r"^(?:#{1,4}\s+|>\s+|[-*+]\s+|\d+[.)]\s+)", "", line)
-            yield clean(line)
+            if table:
+                tables.append(table)
+                table = []
+            if line:
+                text.append(clean(line.removeprefix("### ")))
+    route_tables = [table for table in tables if table[0][1] == "Legacy route"]
+    route_names = [row[1] for table in route_tables for row in table[1:]]
+    assert len(route_tables) == 16 and len(route_names) == len(set(route_names)) == 117
+    module_comparison = [table for table in tables if table[0][0] == "Area"]
+    assert len(module_comparison) == 1 and len(module_comparison[0]) == 17
+    return tables, text
+
+
+def node_text(node):
+    return " ".join("".join(text.itertext()) for text in node.iter(f"{W}t"))
 
 
 def main():
@@ -56,14 +77,24 @@ def main():
                         resolved = posixpath.normpath(posixpath.join(base, target)).lstrip("/")
                         assert resolved in names, f"Missing relationship target: {name} -> {resolved}"
         document = ET.fromstring(package.read("word/document.xml"))
-        text = " ".join("".join(node.itertext()) for node in document.iter(f"{W}t"))
-        normalized = clean(text)
-        fragments = list(source_fragments())
-        missing = [fragment for fragment in fragments if fragment not in normalized]
+        expected_tables, fragments = source_content()
+        actual_tables = [
+            [
+                [clean(node_text(cell)) for cell in row.findall(f"{W}tc")]
+                for row in table.findall(f"{W}tr")
+            ]
+            for table in document.iter(f"{W}tbl")
+        ]
+        assert actual_tables == expected_tables, "Comparison tables differ from the Markdown source"
+        for table in document.iter(f"{W}tbl"):
+            first_row = table.find(f"{W}tr")
+            assert first_row.find(f"{W}trPr/{W}tblHeader") is not None, "Table header will not repeat"
+        text = clean(node_text(document))
+        missing = [fragment for fragment in fragments if fragment not in text]
         assert not missing, f"Source text missing from DOCX: {missing[:5]}"
         assert document.find(f"{W}body") is not None, "Document has no body"
-    print(f"PASS: {REPORT.name}: {len(names)} ZIP parts, valid XML/relationships, {len(fragments)} source fragments, {len(text)} text characters")
-    print("Not checked: Word/LibreOffice visual rendering or physical print layout.")
+    print(f"PASS: {REPORT.name}: valid package, {len(expected_tables)} matching tables, 117 unique legacy routes")
+    print("Visual rendering and physical print layout were not checked.")
 
 
 if __name__ == "__main__":
