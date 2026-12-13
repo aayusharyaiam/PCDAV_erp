@@ -58,7 +58,7 @@ function SchoolSettings() {
     {error && <div className="notice error" role="alert">{error}</div>}
     {school ? (
       <form key={school.id + '/' + school.version} className="panel" onSubmit={save}>
-        <fieldset disabled={saving} className="form-grid school-details-fields">
+        <fieldset disabled={saving} className="form-grid form-fieldset">
           <div className="form-field">
             <label htmlFor="name">School name</label>
             <input className="input" id="name" name="name" defaultValue={school.name} required minLength={2} maxLength={150} />

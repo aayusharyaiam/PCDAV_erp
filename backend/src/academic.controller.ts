@@ -44,6 +44,7 @@ export class AcademicController {
   @Patch('sessions/:id')
   @AdminOnly()
   async updateSession(@CurrentUser() actor: Actor, @Param('id') id: string, @Body() body: SessionStateDto) {
+    if (body.current === undefined && body.admissionsOpen === undefined) throw new BadRequestException('Choose a session setting to update');
     return this.db.atomic(async tx => {
       const existing = await tx.academicSession.findFirst({ where: { id, schoolId: actor.schoolId } });
       if (!existing) throw new NotFoundException('Session not found');

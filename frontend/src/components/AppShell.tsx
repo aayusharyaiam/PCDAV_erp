@@ -11,6 +11,7 @@ const links = [
   { href: '/students', label: 'Students', icon: '◉', roles: ['SUPERADMIN', 'ADMIN', 'ACCOUNTANT', 'TEACHER'] },
   { href: '/settings/school', label: 'School details', icon: '⚙', roles: ['SUPERADMIN', 'ADMIN'] },
   { href: '/academic', label: 'Academic setup', icon: '▦', roles: ['SUPERADMIN', 'ADMIN', 'TEACHER'] },
+  { href: '/academic/subjects', label: 'Subjects', icon: '▤', roles: ['SUPERADMIN', 'ADMIN'] },
   { href: '/attendance', label: 'Attendance', icon: '✓', roles: ['SUPERADMIN', 'ADMIN', 'TEACHER'] },
   { href: '/attendance/corrections', label: 'Attendance corrections', icon: '↺', roles: ['SUPERADMIN', 'ADMIN', 'TEACHER'] },
   { href: '/promotion', label: 'Promote / Retain', icon: '→', roles: ['SUPERADMIN', 'ADMIN', 'TEACHER'] },
@@ -74,13 +75,18 @@ export function AppShell({ children }: { children: ReactNode }) {
       }).catch(() => {});
     };
     refreshSchool();
-    void api<AcademicSession[]>('/school/sessions').then(sessions => {
-      if (active) setSessionName(sessions.find(session => session.current)?.name);
-    }).catch(() => {});
+    const refreshSession = () => {
+      void api<AcademicSession[]>('/school/sessions').then(sessions => {
+        if (active) setSessionName(sessions.find(session => session.current)?.name);
+      }).catch(() => {});
+    };
+    refreshSession();
+    window.addEventListener('academic-session-changed', refreshSession);
     window.addEventListener('school-details-changed', refreshSchool);
     return () => {
       active = false;
       window.removeEventListener('school-details-changed', refreshSchool);
+      window.removeEventListener('academic-session-changed', refreshSession);
     };
   }, [schoolId]);
   if (!mounted || !user) return <div className="center-page">{offline ? <><p role="alert">Backend unavailable. Your work has not been submitted.</p><button className="button" onClick={() => setAttempt(value => value + 1)}>Retry connection</button></> : <><div className="spinner" /><p>Checking secure session…</p></>}</div>;
@@ -91,12 +97,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">P</div><div><strong>PCDAV ERP</strong><span>School workspace</span></div></div>
       <div className="context-chip"><span className="status-dot" /> {schoolName ?? 'School workspace'}{sessionName && <span className="context-session">{sessionName}</span>}</div>
-      <nav className="nav-list">{allowed.map(link => <Link className={`nav-link ${pathname === link.href || pathname.startsWith(`${link.href}/`) ? 'active' : ''}`} href={link.href} key={link.href}><span>{link.icon}</span>{link.label}</Link>)}</nav>
+      <nav className="nav-list">{allowed.map(link => <Link className={`nav-link ${protectedLink?.href === link.href ? 'active' : ''}`} href={link.href} key={link.href} aria-current={protectedLink?.href === link.href ? 'page' : undefined}><span aria-hidden="true">{link.icon}</span>{link.label}</Link>)}</nav>
        <div className="sidebar-bottom"><div className="implementation-note"><span>CORE ERP</span><p>Student lifecycle, academics, fee accounting, payment collection, and operations</p></div><button className="logout-link" onClick={() => void logout()}>↪ Sign out</button></div>
     </aside>
     <main className="main-area">
       <header className="topbar"><button className="mobile-nav-toggle" aria-label="Open navigation" onClick={() => setMenuOpen(true)}>☰</button><div className="breadcrumbs">{schoolName && <>{schoolName} <span>/</span> </>}Staff workspace</div><div className="top-actions">{offline && <span className="offline-badge">API reconnecting</span>}<div className="user-pill"><div className="avatar">{user?.name.charAt(0)}</div><div><strong>{user?.name}</strong><span>{roleLabel(user?.role)}</span></div></div></div></header>
-      {menuOpen && <div className="mobile-menu-backdrop" onClick={() => setMenuOpen(false)}><nav className="mobile-menu" aria-label="Mobile navigation" onClick={event => event.stopPropagation()}><div className="mobile-menu-header"><strong>PCDAV ERP</strong><button aria-label="Close navigation" onClick={() => setMenuOpen(false)}>×</button></div>{allowed.map(link => <Link className={`nav-link ${pathname === link.href || pathname.startsWith(`${link.href}/`) ? 'active' : ''}`} href={link.href} onClick={() => setMenuOpen(false)} key={link.href}><span>{link.icon}</span>{link.label}</Link>)}<button className="logout-link" onClick={() => void logout()}>Sign out</button></nav></div>}
+      {menuOpen && <div className="mobile-menu-backdrop" onClick={() => setMenuOpen(false)}><nav className="mobile-menu" aria-label="Mobile navigation" onClick={event => event.stopPropagation()}><div className="mobile-menu-header"><strong>PCDAV ERP</strong><button aria-label="Close navigation" onClick={() => setMenuOpen(false)}>×</button></div>{allowed.map(link => <Link className={`nav-link ${protectedLink?.href === link.href ? 'active' : ''}`} href={link.href} onClick={() => setMenuOpen(false)} key={link.href} aria-current={protectedLink?.href === link.href ? 'page' : undefined}><span aria-hidden="true">{link.icon}</span>{link.label}</Link>)}<button className="logout-link" onClick={() => void logout()}>Sign out</button></nav></div>}
       <div className="content"><div className="notice demo-banner"><strong>DEMO · Synthetic data only</strong><p>Financial rules are configurable demo defaults. Real-school rates, bank execution, and production use are not approved.</p></div><StaffContext.Provider value={user}>{user.role !== 'TEACHER' && <ApprovalNotification />}{children}</StaffContext.Provider></div>
     </main>
   </div>;

@@ -40,8 +40,8 @@ export class SessionDto {
   @IsBoolean() admissionsOpen!: boolean;
 }
 export class SessionStateDto {
-  @IsBoolean() current!: boolean;
-  @IsBoolean() admissionsOpen!: boolean;
+  @ValidateIf((_dto, value) => value !== undefined) @IsBoolean() current?: boolean;
+  @ValidateIf((_dto, value) => value !== undefined) @IsBoolean() admissionsOpen?: boolean;
 }
 export class SubjectDto {
   @Matches(/^[A-Z0-9_-]{1,20}$/) code!: string;

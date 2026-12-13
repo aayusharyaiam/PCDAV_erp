@@ -10,7 +10,11 @@
 
 ## December 2026 implementation update
 
-The November inventory below remains the live evidence baseline. A new visit could not reach the login page from the workspace. The local dashboard now shows server totals with active-student and classroom scope, and distinguishes missing data from zero. The new School details screen exposes the existing audited settings API to administrators. The staff workspace shows the saved school name and current session. Legacy branding uploads, birthdays, demographic counts, and follow-up widgets remain outstanding.
+The earlier December attempt could not reach the portal. On 13 December, the authenticated sidebar contained the same 117 unique routes as the November inventory. The inspection used page navigation with form submissions and background data requests blocked after sign-in. Only route and page-structure evidence was retained.
+
+The 108 routes with November page captures returned 97 HTTP 200, seven HTTP 404, and four HTTP 500 after two timed-out store pages were retried. Three HTTP-200 pages still exposed PHP error messages. The other nine routes remain sidebar evidence only in this comparison. HTTP responses and visible page structure do not establish that a transaction or integration works.
+
+Local changes since November include scoped dashboard totals, editable school contact details, and the current session in the staff workspace. Admins can now create subjects and assign them to classrooms at `/academic/subjects`. At `/academic` they can also make an existing session current and open or close admissions. Legacy branding uploads, demographic and birthday widgets, activity types, and the full next-class mapping workflow remain pending.
 
 ## 1. Outcome and safety boundary
 
@@ -76,18 +80,18 @@ Local implementation sources used for mapping:
 
 | Legacy page | Legacy route | Evidence · F/T | Captured structure | Local coverage | Remaining gap |
 |---|---|---|---|---|---|
-| Home | `admin/view_dashboard` | V · 1/2 | Operational counters; student/employee birthday headings; DOB filter | R `/dashboard` | Demographics, birthdays, follow-ups, and full-school aggregates absent. Local student/application/staff cards use lengths of lists limited to five, not reconciled totals. |
+| Home | `admin/view_dashboard` | V · 1/2 | Operational counters; student/employee birthday headings; DOB filter | R `/dashboard` | Demographics, birthdays, follow-ups, and full-school aggregates absent. Local cards show server totals with role and session scope where applicable. |
 
 ### Manage School — 15 routes
 
 | Legacy page | Legacy route | Evidence · F/T | Captured structure | Local coverage | Remaining gap |
 |---|---|---|---|---|---|
-| School Details | `admin_setting/school_detail` | V · 16/0 | Default session, logo, school contacts, letterhead/header and upload-location controls | B school API; R `/academic` context | No full branding/settings screen. Website, logo, letterhead and per-output headers absent from School persistence; shell school/session labels are hard-coded. |
+| School Details | `admin_setting/school_detail` | V · 16/0 | Default session, logo, school contacts, letterhead/header and upload-location controls | R `/settings/school` and staff workspace | Website, logo, letterhead and per-output headers remain absent from School persistence. |
 | Session Record | `admin_setting/session_detail` | V · 0/0 | Session Record heading; dynamic details blocked | R `/academic`, `/promotion` | Historical E03 describes dates, current/admission flags and promotion link. Short name/history presentation and exact legacy rollover remain unverified. |
 | General Settings | `admin_setting/manage_user` | V · 13/10 | User type, department, designation, salutations, gender, marital status, category, religion, blood group, house, enquiry source tabs | N masters; R `/users` staff accounts | Configurable demographic/HR/source masters missing. Fixed security roles must not be replaced with arbitrary legacy user types. |
 | Access Rights | `admin_setting/manage_module` | V · 3/2 | Manage/Assign Access; role/module assignment; View/Add/Edit/Delete and menu-order headings | R `/users` and server role checks | No configurable permission matrix or navigation ordering. Any permission expansion must preserve the approved account hierarchy and enforce scope in the API. |
 | Login Settings | `admin_setting/manage_login` | V · 0/1 | Student/admission/class table with a Password heading | N student/app login; R secure staff resets | No password values collected. Do not reproduce credential exposure. Student/parent login scope conflicts with the existing portal exclusion. |
-| Class & Subject | `admin_setting/add_class` | V · 8/4 | Class, subject, activity type, subject-to-class assignment; capacity/next-class headings | R `/academic`; B subject API | Subject-management/assignment and activity-type UI incomplete; legacy ordering and full next-class workflow need reconciliation. |
+| Class & Subject | `admin_setting/add_class` | V · 8/4 | Class, subject, activity type, subject-to-class assignment; capacity/next-class headings | R `/academic`, `/academic/subjects` | Subject creation and classroom assignment are available. Activity types, subject ordering, and the full next-class workflow remain pending. |
 | Notification Setting | `admin_setting/notification_setting` | V · 2/2 | Predefined Notification, Notification Template, SMS Setup; channel/message headings | N | Template, channel-policy and provider settings absent. No production provider configuration may be reused. |
 | Fee Settings | `admin_setting/fee_settings` | V · 10/2 | General, Fee Head, Fee Structure, Late Fine; previous-session block and bounce-charge controls | R `/fees/plans`, `/finance/policy` | Concession/fine schedules, per-head month rules and production deadlines require signed policy; legacy mid-session transport warning is not a replacement rule. |
 | Fee Official Settings | `admin_setting/fee_settings_official` | E404 · 0/0 | Not found | U; R financial policy only | Obtain intended official receipt/settings requirements; do not infer them from the label. |
