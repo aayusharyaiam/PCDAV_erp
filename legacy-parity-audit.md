@@ -2,7 +2,7 @@
 
 **Reviewed:** 13 December 2026
 
-**Application baseline:** `0abb5e1`
+**Application baseline:** `4a68793`
 
 **Legacy portal:** <https://pdav.webanlytic.in/software/login/index>
 
@@ -16,17 +16,27 @@ The 108 routes with November page captures returned 97 HTTP 200, seven HTTP 404,
 
 Local changes since November include scoped dashboard totals, editable school contact details, and the current session in the staff workspace. Admins can now create subjects and assign them to classrooms at `/academic/subjects`. At `/academic` they can also make an existing session current and open or close admissions. Legacy branding uploads, demographic and birthday widgets, activity types, and the full next-class mapping workflow remain pending.
 
+The staff portal now has a school-branded header and footer, grouped role-aware navigation, and a phone menu. Static loading placeholders cover the dashboard and selected workspaces, while receipt PDF controls load when a receipt is opened. The [release checks](https://github.com/aayusharyaiam/PCDAV_erp/actions/runs/49126884550) passed. The Render deployment job was skipped.
+
 ## School management review
 
-This guide is for reviewing the PCDAV staff ERP with sample data. Sign in at the review site provided by your administrator. The sidebar shows the pages available to your account. Use a separate demo account for each role you want to review. Record the result as Pass, Issue, or Blocked and note the screen, role, and sample record used.
+This guide is for reviewing the PCDAV staff ERP with sample data. Sign in at the review site provided by your administrator. The desktop sidebar groups pages by task. On a phone, open the menu in the school header to reach the same workspaces. Your account role determines which pages appear. Use a separate demo account for each role you want to review. Record the result as Pass, Issue, or Blocked and note the screen, role, and sample record used.
 
 Use sample student and payment records. The fee counter records payment details and generates demo receipts. It does not move money or send messages. The public parent portal and live payment gateway are outside the approved scope.
+
+### Review the refreshed layout
+
+Check the school name in the header and look for the academic session beside your name on desktop or in the phone menu. Try the same task on a computer and a phone. Open Students from the menu, run a sample search, and open the student record. While records load, pale placeholders appear before the results. Swipe sideways inside a wide table to reach its remaining columns.
+
+Open a sample receipt and check its details. The PDF controls load separately when you open the receipt. Sign out from the header on desktop or from the phone menu.
+
+The refresh was checked across 30 staff screens at phone, tablet, and desktop widths. Use the review site supplied by the school administrator to confirm which version is available to your account.
 
 ### What you can check in the new ERP
 
 | Workspace | Who checks it | What to try with sample data |
 |---|---|---|
-| Sign in, dashboard and account access | All staff | Sign in, check the school and session, compare visible totals with the appropriate registry, and sign out. Check that restricted pages remain unavailable. |
+| Sign in, dashboard and account access | All staff | Sign in, find a workspace in the desktop sidebar or phone menu, and compare the dashboard totals with the appropriate registry. Check that your account can open its assigned pages. |
 | School details, users and audit history | Admin or Superadmin | Review the school name, contact details and admission prefix. Review staff access and find a recorded settings change in Audit history. |
 | Academic setup and Subjects | Admin or Superadmin | Create a sample session and classroom, set the current session, change admissions availability, add a subject, assign it to a classroom and reload to confirm it stayed saved. |
 | Admissions and Students | Admin or Superadmin | Register a sample applicant, check duplicate suggestions, review the application and enroll it. Find the student by admission number. Open the student record to review guardians, class history and documents, where available to your role. |
@@ -43,7 +53,7 @@ Use sample student and payment records. The fee counter records payment details 
 
 | Area | Existing ERP | New ERP | Remaining work or evidence |
 |---|---|---|---|
-| Home | School counters, birthday lists and filters | School dashboard with role-aware totals, recent applications and classroom capacity | Birthdays, demographic breakdowns and follow-up metrics |
+| Home | School counters, birthday lists and filters | Responsive school dashboard with role-aware totals, recent applications and classroom capacity | Birthdays, demographic breakdowns and follow-up metrics |
 | Manage School | School and session settings, access, classes, subjects and other masters | School contact settings, staff access by role, sessions, classrooms and subject assignment | Branding, additional masters and configuration screens, and configurable access rules |
 | Front Office | Visitors, gate passes, calls, requests, post, complaints and tasks | Admissions records capture some enquiry information | Dedicated front-office registers and their approval workflows |
 | Admissions | Enquiries, registration, evaluation, confirmation and prospectus records | Applications, duplicate checks, review and enrollment | Evaluation scoring, follow-up history, detailed profile fields and prospectus transactions |
@@ -109,7 +119,7 @@ Routes below are relative to `https://pdav.webanlytic.in/software/`; spelling an
 | November structures | Temporary `C:\Users\aayus\AppData\Local\Temp\opencode\pcdav-live-structure\`; 108 JSON records with requested path, capture time, guard state, response status, error signals, headings, tabs, control descriptors, form destinations/methods, buttons, and table headings. Filename convention: controller + `__` + action + `.json`. This document retains the route-level findings and selected structural details; temporary files are not a permanent archive. |
 | Historical legacy evidence | [feature-audit.md](feature-audit.md), evidence E01–E40, and [reference-data.md](reference-data.md). Earlier observed options and source-defined behavior are historical, not re-executed November workflows. |
 | Approved boundaries | [prd.md](prd.md), [trd.md](trd.md), [design.md](design.md), and [roadmap.md](roadmap.md). The parity request has not yet superseded exclusions, permissions, or policy gates. |
-| Current local evidence | Current source inventory at `0abb5e1`, including 33 Next.js page entries (root redirect included), role navigation, controllers and persistence. Older captures remain the source for historical control counts. [PROGRESS.md](PROGRESS.md) preserves earlier implementation and test history. |
+| Current local evidence | Current source inventory at `4a68793`, including 33 Next.js page entries (root redirect included), role navigation, controllers and persistence. Older captures remain the source for historical control counts. [PROGRESS.md](PROGRESS.md) preserves earlier implementation and test history. |
 
 Local implementation sources used for mapping:
 
