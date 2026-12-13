@@ -290,7 +290,7 @@ databaseDescribe('Receipt PDF PostgreSQL queue and authenticated HTTP', () => {
   });
 
   it('reports unsupported text as FAILED with no false download availability or mutation of the original', async () => {
-    const receipt = await fixture({ studentName: 'आरव शर्मा' });
+    const receipt = await fixture({ studentName: '王小明' });
     await new ReceiptPdfWorker(db, renderer).runBatch();
     expect(await service.status(admin.actor, receipt.id)).toEqual({ status: 'FAILED', attempts: 1, errorCode: 'UNSUPPORTED_TEXT', downloadAvailable: false });
     await http(admin, 'get', `${receipt.id}/pdf`).expect(503).expect(response => expect(response.body.message).toContain('UNSUPPORTED_TEXT'));

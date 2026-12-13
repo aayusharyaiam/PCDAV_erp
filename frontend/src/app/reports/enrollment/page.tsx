@@ -1,5 +1,7 @@
 'use client';
 
+import { Skeleton } from '@/components/Skeleton';
+
 import { useCallback, useEffect, useState } from 'react';
 import { AppShell, EmptyState, PageHeader, StatCard, StatusBadge } from '@/components/AppShell';
 import { api, AcademicSession, ClassOffering } from '@/lib/api';
@@ -77,7 +79,7 @@ export default function EnrollmentReportsPage() {
         <button className="button secondary" onClick={() => void load()} disabled={loading}>Refresh report</button>
       </div>
     </section>
-    {loading ? <div className="panel section-panel loading-state"><div className="spinner" /> Loading enrollment and admission reports…</div> : session && enrollmentReport && admissionReport ? <>
+    {loading ? <div className="panel section-panel"><Skeleton label="Loading enrollment and admission reports" rows={5} /></div> : session && enrollmentReport && admissionReport ? <>
       <div className="stats-grid section-panel"><StatCard label="Enrollments" value={enrollmentReport.total} detail={`${enrollmentStatus || 'All statuses'} · ${session.name}`} tone="blue" /><StatCard label="Applications" value={applications.length} detail={`${applicationStatus || 'All stages'}`} tone="amber" /><StatCard label="EWS enrollments" value={enrollmentReport.ewsCount} detail="Server-counted in the filtered roll" tone="green" /><StatCard label="Class groups" value={activeClasses.length} detail="Classes with matching enrollments" tone="purple" /></div>
       <div className="split-grid section-panel">
         <section className="panel"><div className="panel-header"><div><h2>Enrollment roll</h2><span>Server report: {enrollmentReport.denominator}. Admission number is the primary identifier.</span></div></div>{enrollmentReport.items.length ? <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Admission no.</th><th>Student</th><th>Class</th><th>Entry</th><th>Start</th><th>Status</th></tr></thead><tbody>{enrollmentReport.items.map(row => <tr key={row.id}><td>{row.student ? <a className="text-link" href={`/students/${row.student.id}`}>{row.student.admissionNumber}</a> : row.studentId}</td><td><strong>{row.student?.name || 'Student unavailable'}</strong><small>{row.feeCategory}</small></td><td>{row.className || row.classId}</td><td>{row.entryType.replaceAll('_', ' ')}</td><td>{row.startDate.slice(0, 10)}</td><td><StatusBadge status={row.status} /></td></tr>)}</tbody></table></div> : <EmptyState title="No enrollments in this view" detail="Change the session, class, status, or entry type filters." />}</section>

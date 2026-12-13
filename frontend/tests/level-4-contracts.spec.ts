@@ -9,10 +9,6 @@ type MockApi = { calls: Call[]; install: (handler: (call: Call) => Reply | undef
 // frontend contract regressions, not proof of live database/backend integration.
 const test = base.extend<{ mockApi: MockApi }>({
   mockApi: async ({ page }, use) => {
-    // External font CSS can block hydration on an offline test host. It is not
-    // part of the financial contract; keep every application/API request real or
-    // explicitly accounted for below.
-    await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
     const calls: Call[] = [];
     const unexpected: string[] = [];
     const browserErrors: string[] = [];
@@ -23,7 +19,9 @@ const test = base.extend<{ mockApi: MockApi }>({
         const call = { path: url.pathname.replace('/api/v1', ''), url, method: request.method(), body: request.postData() ? request.postDataJSON() : undefined, request };
         calls.push(call);
         const response = call.path === '/auth/me' ? { body: { user: { id: 'cashier-1', schoolId: 'school-1', name: 'Test Staff', email: 'staff@example.test', role, active: true, version: 1, mustChangePassword: false }, csrfToken: 'mock-csrf' } } : handler(call) ?? (
-          call.path === '/finance/requests' && call.url.searchParams.get('limit') === '1' ? { body: { items: [], total: 0, page: 1, limit: 1 } }
+          call.path === '/school' ? { body: { name: 'P DAV Public School' } }
+            : call.path === '/school/sessions' ? { body: [] }
+            : call.path === '/finance/requests' && call.url.searchParams.get('limit') === '1' ? { body: { items: [], total: 0, page: 1, limit: 1 } }
             : /\/pdf\/status$/.test(call.path) ? { body: f.pdfStatus }
               : call.method === 'GET' && /\/cashier-shifts\/[^/]+\/movements$/.test(call.path) ? { body: { items: [] } } : undefined);
         if (!response) unexpected.push(`${call.method} ${call.path}${url.search}`);
@@ -215,7 +213,7 @@ test.describe('Level 4 completion — MOCKED API', () => {
       if (call.path === '/finance/policy' && call.method === 'GET') return { body: { ...f.policy, version: saves ? 2 : 1 } };
       if (call.path === '/finance/policy') { expect(call.body).toEqual({ version: 1, receiptPrefix: 'DEMO/TEST', receiptScope: 'FINANCIAL_YEAR', allowAdvance: false, blockPreviousSession: true, bounceFeeMinor: '125', reason: 'Synthetic policy test' }); saves++; return { status: 409, body: { message: 'Policy version changed' } }; }
     }, 'ADMIN');
-    await page.goto('/finance/policy'); await expect(page.getByText('DEMO · Synthetic data only', { exact: true })).toBeVisible();
+    await page.goto('/finance/policy'); await expect(page.getByText('Demo workspace. Use sample records only.', { exact: true })).toBeVisible();
     await page.getByLabel('Receipt prefix').fill('DEMO/TEST'); await page.getByLabel('Receipt sequence scope').selectOption('FINANCIAL_YEAR');
     await page.getByLabel('Allow advance credit').uncheck(); await page.getByLabel('Block new-session allocations while previous-session dues remain').check();
     await page.getByLabel('Demo bounce fee ₹').fill('1.25'); await page.getByLabel('Policy change reason').fill('Synthetic policy test');
@@ -297,7 +295,7 @@ test.describe('Level 4 frontend contracts — MOCKED API', () => {
     await reviewQuote(page);
     await expect(page.getByRole('row', { name: /Store issue SI-001/ })).toContainText('₹30.00');
     await expect(page.getByRole('row', { name: /Tuition · 2026-04/ })).toContainText('₹110.00');
-    await expect(page.getByText('Quote quote-1 · version 3')).toBeVisible();
+    await expect(page.getByText('Quote quote-1 · server-calculated allocation')).toBeVisible();
     await payer(page); await page.getByLabel('Cash tendered ₹').fill('160');
     await expect(page.locator('.cash-change')).toContainText('₹10.00');
     await page.getByRole('button', { name: 'Post payment', exact: true }).click();
@@ -314,7 +312,7 @@ test.describe('Level 4 frontend contracts — MOCKED API', () => {
     await page.goto('/fees/collect?studentId=some-other-student');
     await expect(page.getByLabel('Cash tendered ₹')).toHaveValue('160.00');
     await expect(page.getByLabel('Amount received / to post ₹')).toBeDisabled();
-    await expect(page.getByText('Expired — fresh payments need a new quote')).toBeVisible();
+    await expect(page.getByText('Expired — create a fresh quote')).toBeVisible();
     await page.getByRole('button', { name: 'Retry payment' }).click();
     await expect(page.locator('.notice[role="alert"]')).toContainText('CSRF rejected');
     await expect(page.getByRole('button', { name: 'Find student' })).toBeDisabled();
@@ -339,7 +337,8 @@ test.describe('Level 4 frontend contracts — MOCKED API', () => {
     await page.goto('/fees/collect?studentId=student-1');
     await expect(page.locator('.notice[role="alert"]')).toContainText('Unable to restore the saved payment');
     await expect(page.getByRole('button', { name: 'Find student' })).toBeDisabled();
-    expect(mockApi.calls.filter(call => !['/auth/me', '/finance/requests'].includes(call.path))).toEqual([]);
+    const workspaceReads = ['/auth/me', '/school', '/school/sessions', '/finance/requests'];
+    expect(mockApi.calls.map(call => call.path).filter(path => !workspaceReads.includes(path))).toEqual([]);
   });
 
   for (const method of ['UPI', 'BANK_TRANSFER'] as const) {
@@ -489,7 +488,7 @@ test.describe('Level 4 frontend contracts — MOCKED API', () => {
       await page.getByRole('button', { name: cleared ? 'Bounce cleared cheque' : 'Bounce', exact: true }).click();
       await page.getByLabel('Correction business date').fill('2026-10-17'); await page.getByLabel('Action reason').fill('Cheque returned unpaid');
       await page.getByRole('button', { name: 'Confirm bounce cheque' }).click();
-      await expect(page.getByRole('status')).toContainText('BOUNCED');
+      await expect(page.getByRole('status').filter({ hasText: 'BOUNCED' })).toBeVisible();
       if (cleared) { await expect(page.getByRole('region', { name: 'Immutable receipt' })).toContainText('VOID'); await expect(page.getByRole('button', { name: 'Bounce cleared cheque' })).toHaveCount(0); }
       else await expect(page.getByText('No pending cheques', { exact: true })).toBeVisible();
     });
@@ -571,7 +570,7 @@ test.describe('Level 4 frontend contracts — MOCKED API', () => {
       await page.getByLabel('Refund reference (optional)').fill('REF-001');
       await page.getByLabel('Action reason').fill('Return small excess');
       await page.getByRole('button', { name: 'Confirm refund payment' }).click();
-      await expect(page.getByRole('status')).toContainText('Refund outcome is unconfirmed');
+      await expect(page.getByRole('status').filter({ hasText: 'Refund outcome is unconfirmed' })).toBeVisible();
       for (const label of ['Refund amount ₹', 'Refund reference (optional)', 'Action reason', 'Correction business date']) await expect(page.getByLabel(label)).toBeDisabled();
       for (const name of ['Refund payment', 'Reverse payment', 'Cancel action', 'Bounce', 'Clear cheque', 'Close receipt']) await expect(page.getByRole('button', { name, exact: true })).toBeDisabled();
       // Restore the original target even when a different receipt is in the URL.
@@ -587,7 +586,7 @@ test.describe('Level 4 frontend contracts — MOCKED API', () => {
       await expect(page.getByRole('button', { name: 'Cancel action' })).toBeDisabled();
       await expect(page.getByLabel('Refund amount ₹')).toBeDisabled();
       await page.getByRole('button', { name: 'Retry refund' }).click();
-      await expect(page.getByRole('status')).toContainText('Refund payment recorded');
+      await expect(page.getByRole('status').filter({ hasText: 'Refund payment recorded' })).toBeVisible();
       const writes = mockApi.calls.filter(call => call.path.endsWith('/refunds'));
       expect(writes).toHaveLength(3);
       expect(writes[0].request.headers()['idempotency-key']).toMatch(/^[A-Za-z0-9._:-]{8,128}$/);

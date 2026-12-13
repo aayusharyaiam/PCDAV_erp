@@ -1,0 +1,103 @@
+name: ERP CI and deployment
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: erp-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: pcdav_ci
+          POSTGRES_PASSWORD: pcdav_ci
+          POSTGRES_DB: pcdav_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pcdav_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://pcdav_ci:pcdav_ci@127.0.0.1:5432/pcdav_ci?schema=public
+      FRONTEND_ORIGIN: http://localhost:3000
+      APP_MODE: demo
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run build
+      - run: npm test
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Run browser checks against the production build
+        run: |
+          npm run start -- -H 127.0.0.1 -p 3000 > "${RUNNER_TEMP}/pcdav-next.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --max-time 45 --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:3000/health >/dev/null
+          npx playwright test level-4-contracts.spec.ts staff-ui.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-run
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.RENDER_DEPLOY_ENABLED == 'true'
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: render-demo
+    env:
+      BACKEND_DEPLOY_HOOK: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}
+      FRONTEND_DEPLOY_HOOK: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}
+    steps:
+      - name: Request Render deployment of the tested commit
+        run: |
+          if [[ -z "$BACKEND_DEPLOY_HOOK" || -z "$FRONTEND_DEPLOY_HOOK" ]]; then
+            echo "Configure both Render deployment hooks in the render-demo environment."
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 30 --get --data-urlencode "ref=$GITHUB_SHA" --output /dev/null "$BACKEND_DEPLOY_HOOK"
+          curl --fail --silent --show-error --max-time 30 --get --data-urlencode "ref=$GITHUB_SHA" --output /dev/null "$FRONTEND_DEPLOY_HOOK"

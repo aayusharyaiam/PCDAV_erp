@@ -309,3 +309,11 @@ Check these items in order:
 ## 13. Production gate
 
 This demo is not a production release. Before any live data or real money, obtain written approval for the unresolved roadmap decisions, use paid hosting with backups/restore, configure private object storage and a separate durable worker, approve receipt fonts/printer output, complete school UAT, reconcile an authorized import, provide base certificate templates (TC, SLC, Fee receipts) in the directory, and rehearse recovery/cutover. External payment gateways are excluded by school requirement (internal staff ledger only); automated SMS/WhatsApp triggers are deferred to later stages.
+
+## GitHub CI and gated Render deployments
+
+The [GitHub Actions workflow](.github/workflows/erp.yml) runs on pull requests and pushes to `main`. It builds both applications, applies the backend migrations to a disposable PostgreSQL service, runs backend tests, and runs Chrome tests for the staff UI and finance contracts.
+
+For an existing Render demo, set Auto-Deploy to **Off** on both services when using the GitHub deploy job. In GitHub, create the `render-demo` environment and configure its `RENDER_BACKEND_DEPLOY_HOOK` and `RENDER_FRONTEND_DEPLOY_HOOK` secrets. Set the repository variable `RENDER_DEPLOY_ENABLED` to `true` to turn on the deploy job. The job runs after both CI jobs pass on a push to `main` and requests the tested commit from Render. Check the service Deploys pages for completion. Keep the hook URLs private. [Render deploy hook documentation](https://render.com/docs/deploy-hooks)
+
+By default, staff pages and demo sign-in are marked `noindex`. Set `PUBLIC_PORTAL_URL` on the frontend to the final HTTPS origin only if the school wants the public sign-in page to be indexed. Rebuild the frontend after changing it. The sitemap includes sign-in; staff pages remain `noindex`.

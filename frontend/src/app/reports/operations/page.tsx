@@ -1,5 +1,7 @@
 'use client';
 
+import { Skeleton } from '@/components/Skeleton';
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppShell, EmptyState, PageHeader, StatCard, StatusBadge } from '@/components/AppShell';
 import { api, StoreIssue, StoreProduct, rupees } from '@/lib/api';
@@ -51,7 +53,7 @@ export default function OperationsReportsPage() {
     <section className="panel report-toolbar">
       <div className="workspace-filters"><div className="form-field"><label htmlFor="store-report-month">Report month</label><input className="input" id="store-report-month" type="month" value={month} onChange={event => setMonth(event.target.value)} /></div><div className="form-field"><label>Report scope</label><div className="readonly-value">Store operations · {month}</div></div><button className="button secondary" onClick={() => void load()} disabled={loading}>Refresh report</button></div>
     </section>
-    {loading ? <div className="panel section-panel loading-state"><div className="spinner" /> Loading store reports…</div> : report ? <>
+    {loading ? <div className="panel section-panel"><Skeleton label="Loading store reports" rows={5} /></div> : report ? <>
       <div className="stats-grid section-panel"><StatCard label="Products" value={report.total} detail="Store products in report" tone="blue" /><StatCard label="Low stock" value={report.lowStock} detail="At or below alert level" tone="amber" /><StatCard label="Stock movements" value={report.movementCount} detail={`Recorded during ${month}`} tone="purple" /><StatCard label="Period outstanding" value={rupees(periodOutstanding)} detail={`${monthIssues.length} issue(s) in ${month}`} tone="green" /></div>
       <div className="button-group section-panel report-tabs">{([['inventory', 'Inventory'], ['issues', 'Student issues'], ['receipts', 'Stock receipts']] as const).map(([value, label]) => <button className={`button ${tab === value ? '' : 'secondary'}`} key={value} onClick={() => setTab(value)}>{label}</button>)}</div>
       {tab === 'inventory' && <section className="panel section-panel"><div className="panel-header"><div><h2>Inventory and low stock</h2><span>Current quantity and movement totals are from the server report for {month}.</span></div></div>{products.length ? <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Product</th><th>Group</th><th>Quantity</th><th>Alert at</th><th>Unit cost</th><th>Stock state</th></tr></thead><tbody>{products.map(product => <tr key={product.id}><td><strong>{product.name}</strong><small>{product.description || 'No description'}</small></td><td>{product.groupName || '—'}</td><td><strong className={product.quantity <= product.alertQuantity ? 'danger-text' : ''}>{product.quantity}</strong></td><td>{product.alertQuantity}</td><td>{rupees(product.unitCostMinor)}</td><td><StatusBadge status={product.quantity <= product.alertQuantity ? 'LOW_STOCK' : 'IN_STOCK'} /></td></tr>)}</tbody></table></div> : <EmptyState title="No products" detail="Create store products before reviewing inventory." />}{lowStock.length > 0 && <div className="notice">{lowStock.length} product(s) need replenishment at the current alert level. Movement totals: {Object.entries(report.movementSummary).map(([type, count]) => `${type} ${count}`).join(' · ') || 'none'}.</div>}</section>}

@@ -53,7 +53,7 @@ The frontend starts at http://localhost:3000 and the API at http://localhost:400
 npm run build
 ```
 
-Run `npm test` only with `DATABASE_URL` pointing to a fresh disposable database or schema that you own. Backend integration tests mutate their database. See [backend test setup](backend/README.md) for the test commands and isolation requirements. Use the Word guide for staff review with sample records.
+Run `npm test` only with `DATABASE_URL` pointing to a fresh disposable database or schema that you own. Backend integration tests mutate their database. See [backend test setup](backend/README.md) for the test commands and isolation requirements. Use the Word guide for staff review with sample records. GitHub Actions runs build, migration and test checks. The [deployment guide](DEPLOYMENT.md#github-ci-and-gated-render-deployments) explains the optional gated Render deployment and public sign-in metadata.
 
 ## Maintain the documentation
 

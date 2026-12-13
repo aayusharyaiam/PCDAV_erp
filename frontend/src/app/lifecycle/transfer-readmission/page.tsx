@@ -1,5 +1,7 @@
 'use client';
 
+import { Skeleton } from '@/components/Skeleton';
+
 import { FormEvent, useEffect, useState } from 'react';
 import { AppShell, EmptyState, PageHeader, StatusBadge } from '@/components/AppShell';
 import { StudentLookup } from '@/components/StudentLookup';
@@ -110,12 +112,12 @@ export default function TransferReadmissionPage() {
     <section className="panel section-panel">
       <div className="panel-header"><div><h2>2. Find the student</h2><span>Former students are included so readmission can be linked safely.</span></div>{student && <StatusBadge status={student.status} />}</div>
       <StudentLookup selected={student} onSelect={next => void chooseStudent(next)} onClear={clear} disabled={busy} />
-      {student && !detail && <div className="loading-state"><div className="spinner" /> Loading enrollment history…</div>}
+      {student && !detail && <Skeleton label="Loading enrollment history" rows={5} />}
       {detail && <div className="selected-context"><strong>{detail.student.admissionNumber} · {detail.student.name}</strong>{activeEnrollment ? ` · Current: ${activeEnrollment.className || activeEnrollment.classId}` : ' · No active enrollment'}</div>}
     </section>
     {student && detail && !result && <section className="panel section-panel">
       <div className="panel-header"><div><h2>3. Choose the destination</h2><span>Review the destination and reason before sending the lifecycle request.</span></div></div>
-      {loading ? <div className="loading-state"><div className="spinner" /> Loading sessions…</div> : !sessions.length ? <EmptyState title="No academic sessions" detail="Create a target session in Academic setup before transferring or readmitting a student." /> : <form onSubmit={submit}>
+      {loading ? <Skeleton label="Loading sessions" rows={5} /> : !sessions.length ? <EmptyState title="No academic sessions" detail="Create a target session in Academic setup before transferring or readmitting a student." /> : <form onSubmit={submit}>
         <div className="form-grid">
           <div className="form-field"><label htmlFor="target-session">Target session</label><select className="select" id="target-session" value={targetSessionId} onChange={event => setTargetSessionId(event.target.value)} disabled={busy} required><option value="">Select session</option>{sessions.map(session => <option key={session.id} value={session.id}>{session.name}{session.current ? ' · Current' : ''}</option>)}</select></div>
           <div className="form-field"><label htmlFor="target-class">Target class / section</label><select className="select" id="target-class" value={targetClassId} onChange={event => setTargetClassId(event.target.value)} disabled={busy || loadingClasses || !targetSessionId} required><option value="">{loadingClasses ? 'Loading classes…' : 'Select class'}</option>{classes.map(item => <option key={item.id} value={item.id}>{item.grade} {item.section}{item.stream ? ` · ${item.stream}` : ''} · {item.activeEnrollmentCount}/{item.capacity}</option>)}</select></div>

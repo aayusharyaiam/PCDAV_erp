@@ -1,5 +1,7 @@
 'use client';
 
+import { Skeleton } from './Skeleton';
+
 import { ReactNode } from 'react';
 import { AcademicSession, ClassOffering } from '@/lib/api';
 import { classLabel, useClassroomScope } from '@/lib/academics';
@@ -22,7 +24,7 @@ export function ClassSelect({ id, label, classes, value, onChange, disabled = fa
 }
 
 export function LoadingState({ label = 'Loading classroom…' }: { label?: string }) {
-  return <div className="loading-state" role="status" aria-live="polite"><div className="spinner" aria-hidden="true" /><span>{label}</span></div>;
+  return <Skeleton label={label} rows={5} />;
 }
 
 export function ErrorState({ error, retry }: { error: string; retry?: () => void }) {

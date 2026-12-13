@@ -1,13 +1,18 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { AppShell, EmptyState, PageHeader, StatusBadge, useStaffUser } from '@/components/AppShell';
 import { PaymentAllocation } from '@/components/PaymentAllocation';
 import { CorrectionRequestForm } from '@/components/CorrectionRequestForm';
-import { ReceiptPdf } from '@/components/ReceiptPdf';
+import { Skeleton } from '@/components/Skeleton';
 import { api, CashierShift, PaymentRecord, PaymentResult, ReceiptDetail, ReceiptPrintResult, ReceiptRecord, rupees, toPaise } from '@/lib/api';
 import { allItems, businessToday, canCorrectPayments, inputAmount, isDefinitiveRejection, messageOf, PaymentCorrectionCommand, PaymentRefundCommand, RefundAttempt } from '@/lib/payments';
+
+const ReceiptPdf = dynamic(() => import('@/components/ReceiptPdf').then(module => module.ReceiptPdf), {
+  loading: () => <Skeleton label="Loading receipt PDF tools" rows={2} />,
+});
 
 type Action = { type: 'clear-cheque' | 'bounce' | 'reverse' | 'refunds'; payment: PaymentRecord };
 const actionLabels = { 'clear-cheque': 'Clear cheque', bounce: 'Bounce cheque', reverse: 'Reverse payment', refunds: 'Refund payment' };
@@ -197,7 +202,7 @@ function ReceiptWorkspace() {
       {filtered.length ? <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Receipt</th><th>Student</th><th>Capture date</th><th>Amount</th><th>Mode / reference</th><th>Status</th><th /></tr></thead><tbody>{filtered.map(receipt => {
         const saved = receipt.snapshot;
         return <tr key={receipt.id}><td><strong>{receipt.receiptNumber}</strong><small>Issued {new Date(receipt.issuedAt).toLocaleString('en-IN')}</small></td><td>{saved.student.admissionNumber}<small>{saved.student.name}</small></td><td>{saved.payment.captureBusinessDate ?? saved.payment.businessDate}</td><td>{rupees(saved.payment.receivedAmountMinor)}</td><td>{saved.payment.mode}<small>{saved.payment.reference || saved.payment.chequeNumber || '—'}</small></td><td><StatusBadge status={receipt.status} /></td><td><button className="button small secondary" disabled={busy || frozen} onClick={() => void inspect(receipt)}>Metadata / reprint</button></td></tr>;
-      })}</tbody></table></div> : <EmptyState title={busy ? 'Loading receipts…' : 'No receipts match'} detail="Final receipts are issued on capture or cheque clearance." />}
+      })}</tbody></table></div> : busy ? <Skeleton label="Loading receipts" rows={6} /> : <EmptyState title="No receipts match" detail="Final receipts are issued on capture or cheque clearance." />}
     </section>
 
     {detail && snapshot && <>

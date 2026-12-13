@@ -124,7 +124,7 @@ Local implementation sources used for mapping:
 ### Current verification
 
 - The backend and frontend production builds passed. The 33 route entries in the screen inventory below match the frontend source tree.
-- All 17 migrations applied on a fresh disposable PostgreSQL database. On the pinned Node.js 22.23.3 runtime, 81 of 82 backend tests passed. In `backend/test/receipt-pdf.spec.ts`, the unsupported-text assertion expects the Devanagari name fixture to fail, while the renderer with bundled Devanagari fonts returns a ready PDF. The suite remains red until that expectation is reconciled with the intended supported text.
+- All 17 migrations applied on a fresh disposable PostgreSQL database. On the pinned Node.js 22.23.3 runtime, 81 of 82 backend tests passed. In `backend/test/receipt-pdf.spec.ts`, the unsupported-text assertion expects the Devanagari name fixture to fail, while the renderer with bundled Devanagari fonts returns a ready PDF. That audit run had one failure. During the subsequent UI and CI work, the unsupported-text fixture was changed to use text outside the supported repertoire. The pinned-runtime suite then passed all 82 tests.
 - The earlier run on Node.js 26.15.0 also failed while decompressing PDF content in the concurrent-void test helper. That assertion passed on the pinned runtime.
 - The Word package and its comparison tables were validated against this Markdown. Visual pagination, physical printing and school acceptance still require review.
 

@@ -1,5 +1,7 @@
 'use client';
 
+import { Skeleton } from '@/components/Skeleton';
+
 import { FormEvent, useEffect, useState } from 'react';
 import { AppShell, EmptyState, PageHeader, StatusBadge } from '@/components/AppShell';
 import { StudentLookup } from '@/components/StudentLookup';
@@ -96,7 +98,7 @@ export default function WithdrawalsPage() {
     </section>
     {student && <section className="panel section-panel">
       <div className="panel-header"><div><h2>2. Review the leaving impact</h2><span>Check balances and active services before confirming the action.</span></div>{loadingImpact && <span>Loading impact…</span>}</div>
-      {loadingImpact ? <div className="loading-state"><div className="spinner" /> Loading student balances and services…</div> : impact ? <>
+      {loadingImpact ? <Skeleton label="Loading student balances and services" rows={5} /> : impact ? <>
         <div className="money-summary">
           <div><span>Fee due</span><strong>{rupees(impact.ledger.totals.outstandingMinor)}</strong></div>
           <div><span>Store due</span><strong>{rupees(storeDue)}</strong></div>

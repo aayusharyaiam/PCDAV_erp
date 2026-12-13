@@ -11,7 +11,7 @@ test.describe('Levels 1–3 staff workflows', () => {
     await page.getByLabel('Password').fill(password);
     await page.getByRole('button', { name: 'Sign in securely' }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByText('PCDAV ERP').first()).toBeVisible();
+    await expect(page.getByText('P DAV Public School').first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Students' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Users & roles' })).toBeVisible();
